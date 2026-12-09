@@ -17,53 +17,43 @@
       <a href="/formulary">Формуляр БАД</a>
       <a href="/assistant" aria-current="page">Ассистент врача</a>
       <a href="/sales">Продажи</a>
+      <a href="/help">Как пользоваться</a>
       <a href="/admin" id="nav-admin" hidden>Обучение ассистента</a>
       <a class="out" href="/logout" id="nav-out">Выйти</a>
     </nav>
   </div>
 </header>
 
-<section class="page-hero" style="--bg:url(/static/img/site/clinic.jpg);--pos:center 55%">
-  <div class="wrap page-hero-in" style="padding-bottom:24px">
+<section class="page-hero compact" style="--bg:url(/static/img/site/clinic.jpg);--pos:center 55%">
+  <div class="wrap wide page-hero-in">
     <p class="eyebrow">Пилотная версия · <span id="model">модель не подключена</span></p>
     <h1>Ассистент врача</h1>
-    <p class="lead">Опишите задачи и состояние пациента: возраст, пол, диагнозы и их стадии, принимаемые препараты, цель заезда. Ассистент подберёт варианты из формуляра VERBA и подготовит черновик рекомендаций. Это поддержка решения, а не назначение: всё проверяет и утверждает врач.</p>
+    <p class="lead">Опишите пациента: возраст, пол, диагнозы, лекарства, цель заезда. Ассистент подберёт варианты из формуляра VERBA. Это поддержка решения, а не назначение: всё проверяет врач. <a href="/help#patient">Как пользоваться</a></p>
   </div>
 </section>
-<main class="wrap">
+<main class="wrap wide">
 
-  <div class="chat-shell">
+  <div class="chat-shell" id="shell">
     <aside class="hist" aria-label="Ваши запросы">
       <div class="hist-head"><h3>Ваши запросы</h3><button class="btn small" id="new" type="button">+ Новый</button></div>
       <input class="field hist-q" id="hq" type="search" placeholder="Поиск по истории">
       <div class="hist-list" id="hlist"><p class="hist-empty">Загрузка…</p></div>
     </aside>
     <section class="chat" aria-label="Диалог с ассистентом">
-      <div class="log" id="log" aria-live="polite">
-        <div class="stub" id="empty">Начните с описания пациента или выберите пример справа.</div>
+      <div class="chat-top">
+        <button class="btn ghost small" id="toggle-hist" type="button" title="Скрыть или показать список запросов">⇤ Скрыть историю</button>
+        <span class="chat-note">Не вводите ФИО, дату рождения и номер карты пациента.</span>
       </div>
+      <div class="log" id="log" aria-live="polite"></div>
       <form class="composer" id="form">
         <textarea class="field" id="input" placeholder="Например: женщина 54 года, АГ 2 ст. на лозартане 50 мг, СД 2 типа на метформине, ИМТ 33, жалобы на плохой сон. Цель заезда — снижение веса." required></textarea>
-        <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="composer-side">
           <button class="btn" id="send" type="submit">Отправить</button>
+          <span class="kbd">Ctrl + Enter</span>
         </div>
       </form>
     </section>
 
-    <aside class="side">
-      <div class="notice" style="margin-bottom:28px">Не вводите ФИО, даты рождения, номера карт и другие персональные данные. Запросы и ответы сохраняются в истории слева, она видна только под вашей учётной записью.</div>
-      <h3>Примеры запросов</h3>
-      <button class="ex" type="button">Мужчина 48 лет, гипертоническая болезнь II стадии, принимает амлодипин и аторвастатин. Стресс, плохой сон. Что из формуляра можно рассмотреть и с чем быть осторожным?</button>
-      <button class="ex" type="button">Женщина 41 год, ожирение I степени, инсулинорезистентность (HOMA-IR 3,4), дефицит витамина D (18 нг/мл). Программа снижения веса на 14 дней.</button>
-      <button class="ex" type="button">Пациент 62 года, СД 2 типа (HbA1c 7,8%), ХБП С3а, на варфарине. Какие БАД из формуляра противопоказаны или требуют осторожности?</button>
-      <h3 style="margin-top:28px">Как работает</h3>
-      <ol class="rules">
-        <li>Ассистент проходит по всему формуляру VERBA и рекомендует только позиции из него, с артикулом. Одинаковые запросы отдаются из кэша.</li>
-        <li>Указывает дозировку из документации и сверяет противопоказания и лекарственные взаимодействия.</li>
-        <li>Отмечает, где данных не хватает, и что врачу нужно проверить.</li>
-        <li>Готовит черновик памятки для пациента, который врач правит вручную.</li>
-      </ol>
-    </aside>
   </div>
 </main>
 

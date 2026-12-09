@@ -232,6 +232,11 @@ def admin_page(request: Request):
     return FileResponse(STATIC / "admin.html")
 
 
+@app.get("/help")
+def help_page():
+    return FileResponse(STATIC / "help.html")
+
+
 @app.get("/sales", dependencies=[Depends(require_page)])
 def sales_page():
     return FileResponse(STATIC / "sales.html")

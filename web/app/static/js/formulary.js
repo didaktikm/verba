@@ -42,7 +42,8 @@
   function card(p) {
     const ind = (p.indications || "").replace(/^-\s*/gm, "").replace(/\n/g, "; ");
     const goals = goalsOf(p).slice(0, 2).map((g) => `<span class="mini">${esc(g)}</span>`).join("");
-    return `<button class="card" data-id="${esc(p.id)}">
+    const ask = `/assistant?about=${encodeURIComponent(p.sku || p.id)}`;
+    return `<div class="cardbox"><button class="card" data-id="${esc(p.id)}" title="Открыть карточку">
       <span class="pic">${photo(p, "pimg")}${hasGaps(p) ? '<span class="flag" title="Часть данных нужно сверить с упаковкой">сверить</span>' : ""}</span>
       <span class="cbody">
         <span class="brandname">${esc(p.brand)}</span>
@@ -51,7 +52,7 @@
         <span class="ind">${esc(ind || "Показания не указаны в источниках")}</span>
         <span class="row"><span>${esc(p.form)}</span><span class="price">${esc(p.price)}</span></span>
       </span>
-    </button>`;
+    </button><a class="card-ask" href="${ask}"><span aria-hidden="true">✦</span> Спросить AI-ассистента</a></div>`;
   }
 
   let goal = "";
@@ -105,6 +106,7 @@
           <p class="eyebrow">${esc(p.brand)}${p.not_bad ? " · не является БАД" : ""}</p>
           <h2>${esc(p.title || p.name)}</h2>
           ${goals ? `<p class="minis">${goals}</p>` : ""}
+          <p class="ask-top"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}"><span aria-hidden="true">✦</span> Спросить AI-ассистента об этом БАД</a><span>Ассистент сразу подготовит подробное описание</span></p>
           ${brandInfo}
           ${block("Кому подходит", p.indications)}
           ${block("Как принимать", p.dosage)}
@@ -117,7 +119,7 @@
       <h3 style="margin:28px 0 10px">Источники</h3>
       <ul class="src">${src}${enr}</ul>
       <p class="src">Наименование в учётной системе: ${esc(p.name)}</p>
-      <p style="margin-top:24px"><a class="btn small ghost" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить AI-ассистента об этом БАД</a></p>`;
+      <p style="margin-top:24px"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить AI-ассистента об этом БАД</a></p>`;
     $("#sheet").showModal();
     history.replaceState(null, "", "#" + p.id);
   }
