@@ -4,6 +4,20 @@
   const norm = (s) => String(s ?? "").toLowerCase().replace(/ё/g, "е");
 
   const NO_DATA = "нет данных у производителя";
+
+  // Программы заезда приходят строкой вида "Снижение веса (стандарт); Косметология".
+  const goalsOf = (p) => {
+    const out = [];
+    String(p.goals || "").split(";").forEach((g) => {
+      const m = g.match(/Витамин D указан в целях:\s*([^(]+)/);
+      const parts = m ? m[1].split(",") : [g.replace(/\(.*?\)/g, "")];
+      parts.forEach((x) => {
+        x = x.replace(/[«»]/g, "").trim().replace("болевого синдрома ОДА", "болевого синдрома при патологии ОДА");
+        if (x) out.push(x[0].toUpperCase() + x.slice(1));
+      });
+    });
+    return [...new Set(out)];
+  };
   let products = [], brands = {};
 
   const FIELDS = [
@@ -47,10 +61,11 @@
 
   function render() {
     const q = norm($("#q").value).trim();
-    const b = $("#brand").value;
+    const b = $("#brand").value, g = $("#goal").value;
     const words = q.split(/\s+/).filter(Boolean);
     const list = products.filter((p) => {
       if (b && p.brand !== b) return false;
+      if (g && !goalsOf(p).includes(g)) return false;
       if (!words.length) return true;
       const hay = p._hay;
       return words.every((w) => hay.includes(w));
@@ -117,6 +132,10 @@
     products.sort((a, b) => (a.brand + a.title).localeCompare(b.brand + b.title, "ru"));
     const bs = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b, "ru"));
     $("#brand").innerHTML += bs.map((b) => `<option>${esc(b)}</option>`).join("");
+    const counts = {};
+    products.forEach((p) => goalsOf(p).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
+    $("#goal").innerHTML += Object.keys(counts).sort((a, b) => a.localeCompare(b, "ru"))
+      .map((g) => `<option value="${esc(g)}">${esc(g)} (${counts[g]})</option>`).join("");
     if (d.generated_at) $("#gen").textContent = "Версия данных: " + new Date(d.generated_at).toLocaleDateString("ru-RU");
     render();
     const hash = location.hash.slice(1);
@@ -125,6 +144,7 @@
 
   $("#q").addEventListener("input", render);
   $("#brand").addEventListener("change", render);
+  $("#goal").addEventListener("change", render);
   $("#grid").addEventListener("click", (e) => {
     const c = e.target.closest(".card"); if (!c) return;
     const p = products.find((x) => x.id === c.dataset.id); if (p) detail(p);
