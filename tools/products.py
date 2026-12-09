@@ -667,5 +667,48 @@ add(sku="32327794294", name="LV Липосомальный Цинк + Витам
     indications="- выпадение волос, перхоть; изменения ногтей\n- акне, жирная кожа, раннее старение кожи\n- частые ОРЗ, ОРВИ, герпес, аутоиммунные заболевания\n- инсулинорезистентность, метаболический синдром, СД 2 типа; НАЖБП\n- заболевания лёгких",
     contraindications="Индивидуальная непереносимость.", sources=LV_SRC)
 
+# ---------------- Сверка с официальными сайтами производителей ----------------
+# tools/official.json: {артикул: {url, composition, dosage, contraindications, storage,
+#   form?, form_note?, official_name?, ident_note?}}. Данные с официального сайта
+# производителя заменяют данные методички. Позиции без артикула — ключ "_<имя>".
+# Значение "нет данных у производителя" означает: на официальном сайте поля нет.
+import json as _json
+import os as _os
+
+OFFICIAL_CHECKED = "09.12.2026"
+NO_DATA = "нет данных у производителя"
+_KEYS = {"_zinc_balance": lambda p: p["brand"] == "Jarrow Formulas" and "Цинк Баланс" in p["title"]}
+_THIRD_PARTY = ("rlsnet", "vitacost", "swanson", "nhc.com", "professionalsupplementcenter", "Поиск на biogena-russia")
+
+
+def _apply_official():
+    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "official.json")
+    if not _os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        off = _json.load(f)
+    for p in P:
+        p.setdefault("official_url", "")
+        p.setdefault("official_name", "")
+        p.setdefault("verified", False)
+        # Сторонние магазины и справочники больше не считаются источником.
+        p["enriched"] = [e for e in p["enriched"] if not any(t in e[1] for t in _THIRD_PARTY)]
+    for key, o in off.items():
+        match = [p for p in P if (p["sku"] == key if not key.startswith("_") else _KEYS[key](p))]
+        for p in match:
+            for k in ("composition", "dosage", "contraindications", "storage"):
+                p[k] = o.get(k) or NO_DATA
+            if o.get("form"):
+                p["form"] = o["form"]
+            p["official_url"] = o["url"]
+            p["official_name"] = o.get("official_name", "")
+            p["verified"] = True
+            p["official_checked"] = OFFICIAL_CHECKED
+            p["enriched"] = [("Состав, режим приёма, предупреждения, хранение", "Официальный сайт производителя: " + o["url"])]
+            p["notes"] = [n for n in (o.get("form_note"), o.get("ident_note")) if n]
+
+
+_apply_official()
+
 if __name__ == "__main__":
-    print(len(P), "позиций")
+    print(len(P), "позиций", sum(p["verified"] for p in P), "сверено с официальным сайтом")
