@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "verba.fullname" . }}
+  labels:
+    {{- include "verba.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # SQLite-кэш на томе ReadWriteOnce: только одна реплика, без наложения подов.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "verba.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "verba.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: web
+          image: {{ .Values.images.web | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: HOME
+              value: /tmp
+            - name: OPENAI_BASE_URL
+              value: {{ .Values.llm.baseUrl | quote }}
+            - name: OPENAI_MODEL
+              value: {{ .Values.llm.model | quote }}
+            - name: OPENAI_SYSTEM_ROLE
+              value: {{ .Values.llm.systemRole | quote }}
+            - name: OPENAI_REASONING
+              value: {{ .Values.llm.reasoningEffort | quote }}
+            - name: OPENAI_MAX_TOKENS
+              value: {{ .Values.llm.maxTokens | quote }}
+            - name: SESSION_HOURS
+              value: {{ .Values.session.hours | quote }}
+            - name: CHAT_RATE_PER_HOUR
+              value: {{ .Values.chat.ratePerHour | quote }}
+            - name: CACHE_PATH
+              value: {{ ternary "/data/cache.sqlite" "" .Values.cache.enabled | quote }}
+            - name: CACHE_TTL_DAYS
+              value: {{ .Values.cache.ttlDays | quote }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret | quote }}
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.cache.enabled }}
+            - name: data
+              mountPath: /data
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- if .Values.cache.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "verba.fullname" . }}-cache
+        {{- end }}

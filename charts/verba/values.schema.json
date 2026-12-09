@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "images",
+    "requireDigest",
+    "imagePullSecrets",
+    "existingSecret",
+    "llm",
+    "session",
+    "chat",
+    "cache",
+    "web",
+    "ingress"
+  ],
+  "properties": {
+    "images": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "web"
+      ],
+      "properties": {
+        "web": {
+          "description": "A single image reference with an explicit tag or lowercase SHA-256 digest.",
+          "type": "string",
+          "pattern": "^([a-z0-9]+([.-][a-z0-9]+)*(:[0-9]+)?/)?([a-z0-9]+(([._]|__|-+)[a-z0-9]+)*/)*[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*(:[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}|@sha256:[a-f0-9]{64})$"
+        }
+      }
+    },
+    "requireDigest": {
+      "type": "boolean"
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/dnsName"
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "className",
+        "host",
+        "tls"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "className": {
+          "$ref": "#/definitions/dnsName"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "$ref": "#/definitions/dnsName"
+            }
+          ]
+        },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "secretName"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "secretName": {
+              "anyOf": [
+                {
+                  "const": ""
+                },
+                {
+                  "$ref": "#/definitions/dnsName"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "host": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tls": {
+                "properties": {
+                  "enabled": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "enabled": {
+                "const": true
+              },
+              "tls": {
+                "properties": {
+                  "secretName": {
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resources"
+      ],
+      "properties": {
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requests",
+            "limits"
+          ],
+          "properties": {
+            "requests": {
+              "$ref": "#/definitions/cpuMemory"
+            },
+            "limits": {
+              "$ref": "#/definitions/cpuMemory"
+            }
+          }
+        }
+      }
+    },
+    "existingSecret": {
+      "$ref": "#/definitions/dnsName"
+    },
+    "llm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseUrl",
+        "model",
+        "systemRole",
+        "reasoningEffort",
+        "maxTokens"
+      ],
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemRole": {
+          "enum": [
+            "system",
+            "developer"
+          ]
+        },
+        "reasoningEffort": {
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 32000
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours"
+      ],
+      "properties": {
+        "hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 168
+        }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ratePerHour"
+      ],
+      "properties": {
+        "ratePerHour": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "ttlDays",
+        "size",
+        "storageClassName"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "ttlDays": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "size": {
+          "type": "string",
+          "pattern": "^[0-9]+([KMGT]i)$"
+        },
+        "storageClassName": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "$ref": "#/definitions/dnsName"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "requireDigest": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "images": {
+        "properties": {
+          "web": {
+            "pattern": "@sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "dnsName": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?)*$"
+    },
+    "cpuMemory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "memory"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "string",
+          "pattern": "^([0-9]+m|[0-9]+(\\.[0-9]{1,3})?)$"
+        },
+        "memory": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?([KMGTPE]i|[kMGTPE])?$"
+        }
+      }
+    }
+  }
+}

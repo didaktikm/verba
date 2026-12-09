@@ -1,0 +1,48 @@
+# Одна ссылка на образ; в проде — только по digest из реестра.
+images:
+  web: verba-web:local
+requireDigest: false
+# Имена уже существующих registry-Secret в namespace релиза (не учётные данные).
+imagePullSecrets: []
+
+# Имя уже существующего Secret в namespace релиза с ключами
+# OPENAI_API_KEY, ACCESS_USERS, SESSION_SECRET. Чарт секреты НЕ создаёт.
+existingSecret: verba-web
+
+llm:
+  baseUrl: https://agents.ai.atechlab.ru/v1
+  model: jun-qwen-3.8
+  systemRole: system      # developer — для моделей OpenAI
+  reasoningEffort: ""     # low|medium|high, если модель поддерживает
+  maxTokens: 4000
+
+session:
+  hours: 12
+
+chat:
+  ratePerHour: 60
+
+# Кэш ответов ассистента (SQLite) на PVC.
+cache:
+  enabled: true
+  ttlDays: 30
+  size: 1Gi
+  storageClassName: ""    # пусто = storageclass кластера по умолчанию (local-path в K3S)
+
+web:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  tls:
+    enabled: false
+    # При включённом TLS — имя уже существующего kubernetes.io/tls Secret.
+    secretName: ""

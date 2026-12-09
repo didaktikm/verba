@@ -1,0 +1,102 @@
+name: Deploy web by digest
+
+on:
+  # Select the branch in GitHub's Run workflow dialog. No user-supplied image,
+  # credentials, stage or values file may override the branch-to-stage mapping.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/didaktikm/verba/web
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  resolve:
+    name: Bind dispatch commit to a published stage image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    outputs:
+      environment: ${{ steps.route.outputs.environment }}
+      stage: ${{ steps.route.outputs.stage }}
+      namespace: ${{ steps.route.outputs.namespace }}
+      image: ${{ steps.resolve.outputs.image }}
+    steps:
+      - name: Require exact trusted repository and branch
+        id: route
+        run: |
+          [[ "$GITHUB_REPOSITORY" == didaktikm/verba ]] || { printf 'Unexpected repository\n' >&2; exit 1; }
+          case "$GITHUB_REF" in
+            refs/heads/main) environment=production; stage=prod; namespace=verba ;;
+            refs/heads/dev|refs/heads/Dev) environment=development; stage=dev; namespace=dev-verba ;;
+            *) printf 'Select main, dev or Dev (not a tag).\n' >&2; exit 1 ;;
+          esac
+          printf 'environment=%s\nstage=%s\nnamespace=%s\n' "$environment" "$stage" "$namespace" >> "$GITHUB_OUTPUT"
+      - name: Resolve SHA tag once and verify labels on the digest
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE: ${{ steps.route.outputs.stage }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:$STAGE-sha-$GITHUB_SHA"
+          docker pull --platform linux/amd64 "$tag"
+          ref=$(docker image inspect "$tag" | jq -er --arg prefix "$IMAGE@" \
+            '.[0].RepoDigests | map(select(startswith($prefix))) | select(length == 1) | first')
+          digest=${ref#*@}
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ && "$ref" == "$IMAGE@$digest" ]]
+          docker image inspect "$ref" | jq -e --arg rev "$GITHUB_SHA" --arg stage "$STAGE" \
+            --arg source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            '.[0].Config.Labels | .["org.opencontainers.image.revision"] == $rev and
+             .["io.verba.stage"] == $stage and .["org.opencontainers.image.source"] == $source' >/dev/null
+          printf 'image=%s\n' "$ref" >> "$GITHUB_OUTPUT"
+          printf 'Verified %s → %s\n' "$tag" "$ref" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Helm upgrade (${{ needs.resolve.outputs.environment }})
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ needs.resolve.outputs.environment }}
+    concurrency:
+      group: verba-deploy-${{ needs.resolve.outputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.22.2
+          checksum-policy: required
+      - name: Install or upgrade in the pre-provisioned namespace
+        env:
+          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+          NAMESPACE: ${{ needs.resolve.outputs.namespace }}
+          STAGE: ${{ needs.resolve.outputs.stage }}
+          WEB_IMAGE: ${{ needs.resolve.outputs.image }}
+        run: |
+          set -euo pipefail
+          : "${KUBE_CONFIG_B64:?Set KUBE_CONFIG_B64 in the selected GitHub environment}"
+          umask 077
+          KUBECONFIG=$(mktemp "$RUNNER_TEMP/kubeconfig.XXXXXX"); export KUBECONFIG
+          trap 'rm -f -- "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBE_CONFIG_B64" | base64 --decode > "$KUBECONFIG"
+          unset KUBE_CONFIG_B64
+          # This local check catches mis-wiring; Kubernetes RBAC must enforce scope.
+          current=$(kubectl config view --minify -o 'jsonpath={.contexts[0].context.namespace}')
+          [[ "$current" == "$NAMESPACE" ]] || { printf 'Wrong kubeconfig namespace\n' >&2; exit 1; }
+          helm upgrade --install verba charts/verba \
+            --namespace "$NAMESPACE" -f "charts/verba/values-$STAGE.yaml" \
+            --set-string "images.web=$WEB_IMAGE" --reset-values \
+            --atomic --wait --timeout 5m --history-max 10
+          kubectl --namespace "$NAMESPACE" rollout status deployment/web-verba --timeout=2m
+          printf 'Release verba in %s: %s\n' "$NAMESPACE" "$WEB_IMAGE" >> "$GITHUB_STEP_SUMMARY"

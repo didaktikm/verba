@@ -1,4 +1,4 @@
-IMAGE ?= ghcr.io/didaktikm/verba-web
+IMAGE ?= ghcr.io/didaktikm/verba/web
 TAG   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 KB    ?= ../tools/products.py
 
@@ -14,9 +14,7 @@ image:
 push: image
 	docker push $(IMAGE):$(TAG) && docker push $(IMAGE):latest
 
-deploy:        ## выкатить в текущий kube-контекст
-	kubectl apply -f deploy/k8s/
-	kubectl -n verba set image deploy/verba-web web=$(IMAGE):$(TAG)
-	kubectl -n verba rollout status deploy/verba-web
+check-chart:   ## проверки Helm-чарта
+	bash ../scripts/check-chart.sh
 
-.PHONY: kb run image push deploy
+.PHONY: kb run image push check-chart
