@@ -16,13 +16,17 @@ llm:
   reasoningEffort: ""     # low|medium|high, если модель поддерживает
   maxTokens: 4000
 
+# Логины администраторов (пароли — в Secret, ключ ACCESS_USERS). Могут править корректировки ассистента.
+admins:
+  - verbaadmin
+
 session:
   hours: 12
 
 chat:
   ratePerHour: 60
 
-# Кэш ответов ассистента (SQLite) на PVC.
+# Том /data на PVC: кэш ответов, история запросов врачей и корректировки ассистента (SQLite).
 cache:
   enabled: true
   ttlDays: 30

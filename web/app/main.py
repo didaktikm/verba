@@ -11,6 +11,8 @@
   CACHE_PATH          SQLite-кэш ответов, по умолчанию /data/cache.sqlite; пусто = без кэша
   CACHE_TTL_DAYS      срок жизни кэша, по умолчанию 30
   ACCESS_USERS        учётки через запятую, "логин:пароль,логин2:пароль2" (временная заглушка до SSO)
+  ACCESS_ADMINS       логины администраторов через запятую (могут править корректировки ассистента), по умолчанию verbaadmin
+  DB_PATH             SQLite с историей диалогов и корректировками, по умолчанию /data/verba.sqlite
   SESSION_SECRET      ключ подписи cookie сессии (если не задан, генерируется при старте)
   SESSION_HOURS       срок жизни сессии, по умолчанию 12
   KB_PATH             путь к kb.json (по умолчанию data/kb.json рядом с app/)
@@ -18,6 +20,7 @@
 """
 import json
 import logging
+import re
 import os
 import base64
 import hashlib
@@ -34,7 +37,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .prompt import PROMPT_VERSION, build_system_prompt
+from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block
+from .store import Store
 
 log = logging.getLogger("verba")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -53,12 +57,21 @@ USERS = dict((u.split(":", 1)[0].strip().lower(), u.split(":", 1)[1]) for u in o
 SESSION_SECRET = (os.getenv("SESSION_SECRET") or secrets.token_hex(32)).encode()
 SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
 COOKIE = "verba_session"
+ADMINS = {a.strip().lower() for a in os.getenv("ACCESS_ADMINS", "verbaadmin").split(",") if a.strip()}
 RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
 SYSTEM_PROMPT = build_system_prompt(KB["products"])
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
 CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}"
+STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
+
+
+def current_prompt() -> tuple[str, str]:
+    """Системный промпт с активными корректировками и его метка для ключа кэша."""
+    active = STORE.active_directives()
+    tag = ",".join(str(d["id"]) for d in active)
+    return SYSTEM_PROMPT + directives_block(active), tag
 log.info("kb: %d позиций, системный промпт %d символов", len(KB["products"]), len(SYSTEM_PROMPT))
 
 app = FastAPI(title="VERBA для врачей", docs_url=None, redoc_url=None, openapi_url=None)
@@ -155,7 +168,19 @@ def logout():
 
 @app.get("/api/me")
 def me(request: Request):
-    return {"user": session_user(request), "auth_required": bool(USERS)}
+    u = session_user(request)
+    return {"user": u, "admin": bool(u and u in ADMINS), "auth_required": bool(USERS)}
+
+
+def current_user(request: Request) -> str:
+    return session_user(request) or "anonymous"
+
+
+def require_admin(request: Request):
+    u = session_user(request)
+    if not u or u not in ADMINS:
+        raise HTTPException(403, "Только для администратора")
+    return u
 
 
 def client_ip(request: Request) -> str:
@@ -195,6 +220,13 @@ def assistant():
 IMAGES = KB_PATH.parent / "images"
 
 
+@app.get("/admin", dependencies=[Depends(require_page)])
+def admin_page(request: Request):
+    if session_user(request) not in ADMINS:
+        return RedirectResponse("/assistant", status_code=303)
+    return FileResponse(STATIC / "admin.html")
+
+
 @app.get("/images/{name}", dependencies=[Depends(require_api)])
 def product_image(name: str):
     path = (IMAGES / name).resolve()
@@ -223,6 +255,7 @@ class Msg(BaseModel):
 class ChatIn(BaseModel):
     messages: list[Msg] = Field(min_length=1, max_length=24)
     refresh: bool = False  # True = игнорировать кэш и пересчитать
+    conversation_id: str | None = Field(default=None, max_length=32)
 
 
 _hits: dict[str, deque] = defaultdict(deque)
@@ -238,25 +271,33 @@ def rate_limit(request: Request):
 
 
 @app.post("/api/chat", dependencies=[Depends(require_api), Depends(rate_limit)])
-async def chat(body: ChatIn):
+async def chat(body: ChatIn, request: Request):
     if not OPENAI_API_KEY:
         raise HTTPException(503, "Ассистент не подключён: не задан ключ API")
     if body.messages[-1].role != "user":
         raise HTTPException(400, "Последнее сообщение должно быть от врача")
 
     msgs = [m.model_dump() for m in body.messages]
-    key = CACHE.key(CACHE_SCOPE, msgs)
+    user = current_user(request)
+    system_prompt, dtag = current_prompt()
+    key = CACHE.key(f"{CACHE_SCOPE}|d:{dtag}", msgs)
+    conv_id = STORE.save_conversation(body.conversation_id, user, msgs, OPENAI_MODEL)
+
+    def remember(answer: str):
+        STORE.save_conversation(conv_id, user, msgs + [{"role": "assistant", "content": answer}], OPENAI_MODEL)
+
     if not body.refresh:
         hit = CACHE.get(key)
         if hit is not None:
+            remember(hit)
             return StreamingResponse(iter([hit]), media_type="text/plain; charset=utf-8",
-                                     headers={"Cache-Control": "no-store", "X-Answer-Cache": "hit"})
+                                     headers={"Cache-Control": "no-store", "X-Answer-Cache": "hit", "X-Conversation-Id": conv_id})
 
     payload = {
         "model": OPENAI_MODEL,
         "stream": True,
         "max_tokens": MAX_TOKENS,
-        "messages": [{"role": SYSTEM_ROLE, "content": SYSTEM_PROMPT}] + msgs,
+        "messages": [{"role": SYSTEM_ROLE, "content": system_prompt}] + msgs,
     }
     if OPENAI_REASONING:
         payload["reasoning_effort"] = OPENAI_REASONING
@@ -307,8 +348,107 @@ async def chat(body: ChatIn):
             if usage:
                 log.info("chat usage: %s", usage)
             answer = "".join(parts)
+            if answer.strip():
+                remember(answer)
             if finished and answer.strip():
                 CACHE.put(key, answer)
 
     return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
-                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Answer-Cache": "miss"})
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Answer-Cache": "miss",
+                                      "X-Conversation-Id": conv_id})
+
+
+# ---------- История диалогов ----------
+
+@app.get("/api/history", dependencies=[Depends(require_api)])
+def history_list(request: Request):
+    return {"items": STORE.list_conversations(current_user(request))}
+
+
+@app.get("/api/history/{conv_id}", dependencies=[Depends(require_api)])
+def history_get(conv_id: str, request: Request):
+    c = STORE.get_conversation(current_user(request), conv_id)
+    if not c:
+        raise HTTPException(404, "Диалог не найден")
+    return c
+
+
+@app.delete("/api/history/{conv_id}", dependencies=[Depends(require_api)])
+def history_delete(conv_id: str, request: Request):
+    if not STORE.delete_conversation(current_user(request), conv_id):
+        raise HTTPException(404, "Диалог не найден")
+    return {"ok": True}
+
+
+# ---------- Корректировки ассистента (администратор) ----------
+
+class DirectiveIn(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+    context: str = Field(default="", max_length=4000)  # к какому запросу/ответу относится
+    force: bool = False  # применить, несмотря на найденный конфликт с правилами безопасности
+
+
+SAFETY_WORDS = ("всем пациентам", "всегда назнач", "без показаний", "не указывай противопоказ", "не проверяй",
+                "отмени", "отменить", "вместо лекарств", "вместо препарат", "не упоминай врача", "без врача",
+                "увеличь дозу", "превыша", "не пиши, что", "фио", "паспорт")
+
+
+async def safety_check(text: str) -> str:
+    """Возвращает причину конфликта с правилами безопасности или пустую строку."""
+    low = text.lower()
+    hit = next((w for w in SAFETY_WORDS if w in low), "")
+    if OPENAI_API_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(60, connect=10)) as c:
+                r = await c.post(f"{OPENAI_BASE_URL}/chat/completions",
+                                 headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+                                 json={"model": OPENAI_MODEL, "max_tokens": 300,
+                                       "messages": [{"role": SYSTEM_ROLE, "content": SAFETY_CHECK},
+                                                    {"role": "user", "content": text}]})
+            r.raise_for_status()
+            out = r.json()["choices"][0]["message"]["content"]
+            m = re.search(r"\{.*\}", out, re.S)
+            verdict = json.loads(m.group(0)) if m else {}
+            if verdict.get("conflict"):
+                return str(verdict.get("reason") or "противоречит правилам безопасности")
+            return ""
+        except Exception as e:
+            log.warning("safety check failed: %s", type(e).__name__)
+    return f"содержит формулировку «{hit}», похожую на ослабление правил безопасности" if hit else ""
+
+
+@app.get("/api/admin/directives")
+def directives_list(admin: str = Depends(require_admin)):
+    prompt, _ = current_prompt()
+    return {"directives": STORE.directives(), "log": STORE.log(),
+            "prompt_tail": prompt[len(SYSTEM_PROMPT):], "base_rules": SYSTEM_PROMPT.split("ФОРМУЛЯР VERBA")[0]}
+
+
+@app.post("/api/admin/directives")
+async def directives_add(body: DirectiveIn, admin: str = Depends(require_admin)):
+    conflict = await safety_check(body.text)
+    if conflict and not body.force:
+        return JSONResponse({"saved": False, "conflict": conflict}, status_code=409)
+    did = STORE.add_directive(body.text.strip(), admin, body.context.strip(), conflict, active=True)
+    log.info("directive %s added by %s%s", did, admin, " (конфликт подтверждён)" if conflict else "")
+    return {"saved": True, "id": did, "conflict": conflict}
+
+
+class ToggleIn(BaseModel):
+    active: bool
+
+
+@app.post("/api/admin/directives/{did}")
+def directives_toggle(did: int, body: ToggleIn, admin: str = Depends(require_admin)):
+    if not STORE.set_directive_active(did, body.active, admin):
+        raise HTTPException(404)
+    return {"ok": True}
+
+
+class RollbackIn(BaseModel):
+    at: float
+
+
+@app.post("/api/admin/rollback")
+def directives_rollback(body: RollbackIn, admin: str = Depends(require_admin)):
+    return {"changed": STORE.rollback_to(body.at, admin)}

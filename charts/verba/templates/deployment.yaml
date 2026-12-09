@@ -61,6 +61,10 @@ spec:
               value: {{ .Values.chat.ratePerHour | quote }}
             - name: CACHE_PATH
               value: {{ ternary "/data/cache.sqlite" "" .Values.cache.enabled | quote }}
+            - name: DB_PATH
+              value: {{ ternary "/data/verba.sqlite" "/tmp/verba.sqlite" .Values.cache.enabled | quote }}
+            - name: ACCESS_ADMINS
+              value: {{ join "," .Values.admins | quote }}
             - name: CACHE_TTL_DAYS
               value: {{ .Values.cache.ttlDays | quote }}
           envFrom:

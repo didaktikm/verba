@@ -199,3 +199,52 @@ dialog.sheet::backdrop { background: rgba(25,30,41,.45); }
 .key div.empty { color: var(--faint); font-style: italic; }
 dialog.sheet { width: min(1040px, 96vw); }
 @media (max-width: 900px) { .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; } .chip { white-space: nowrap; flex: 0 0 auto; } .dtop { grid-template-columns: 1fr; } .dpic { position: static; min-height: 220px; } }
+
+/* История запросов */
+.chat-shell { grid-template-columns: 270px 1fr 280px; gap: 28px; }
+.hist { border: 1px solid var(--line); display: flex; flex-direction: column; height: calc(100vh - 140px); min-height: 520px; position: sticky; top: 100px; background: #fff; }
+.hist-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 10px; }
+.hist-head h3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; }
+.hist-q { margin: 0 16px 10px; font-size: 14px; padding: 9px 12px; }
+.hist-list { overflow-y: auto; flex: 1; padding: 0 8px 12px; }
+.hist-group { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 8px 6px; }
+.hist-item { position: relative; display: block; padding: 10px 30px 10px 10px; cursor: pointer; border-left: 2px solid transparent; }
+.hist-item:hover { background: var(--sand); }
+.hist-item.on { background: var(--sand); border-left-color: var(--navy); }
+.hist-item .ht { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; }
+.hist-item .hm { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hist-item .hdel { position: absolute; right: 6px; top: 8px; border: 0; background: none; color: var(--faint); font-size: 18px; cursor: pointer; opacity: 0; }
+.hist-item:hover .hdel { opacity: 1; }
+.hist-empty { color: var(--muted); font-size: 14px; padding: 12px 8px; }
+.teach { margin-top: 14px; border: 1px solid var(--line); background: var(--sand); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.teach .eyebrow { margin: 0; }
+.teach textarea { min-height: 80px; }
+.teach-actions { display: flex; gap: 8px; }
+.saved { color: var(--pine); margin: 0; }
+@media (max-width: 1200px) { .chat-shell { grid-template-columns: 240px 1fr; } .chat-shell .side { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .chat-shell { grid-template-columns: 1fr; } .hist { position: static; height: auto; min-height: 0; max-height: 300px; } }
+
+/* Обучение ассистента */
+.admin-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; padding: 32px 0 80px; }
+.admin-add { border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; gap: 14px; background: var(--sand); }
+.admin-add textarea { min-height: 110px; }
+.admin-h { font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; margin: 36px 0 14px; }
+aside .admin-h { margin-top: 0; }
+.dir { border-top: 1px solid var(--line); padding: 18px 0; }
+.dir.off .dir-text { color: var(--faint); text-decoration: line-through; }
+.dir-top { display: flex; align-items: center; gap: 12px; }
+.dir-n { font-weight: 500; }
+.dir-text { margin: 10px 0; white-space: pre-wrap; }
+.dir pre, .base pre { white-space: pre-wrap; font: 13px/1.5 "Clear Sans", sans-serif; background: var(--sand); padding: 12px; color: #555; }
+.switch { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--navy); }
+.alog { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.alog li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.alog-t { display: block; color: #555; margin: 2px 0; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
+.base { margin-top: 28px; }
+.base summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
+.nav { gap: 24px; }
+.nav a { white-space: nowrap; }
+@media (max-width: 1400px) { .brand-sub { display: none; } }

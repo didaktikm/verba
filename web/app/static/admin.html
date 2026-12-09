@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обучение ассистента · VERBA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/verba.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <nav class="nav">
+      <a href="/">О сервисе</a>
+      <a href="/formulary">Формуляр БАД</a>
+      <a href="/assistant">Ассистент врача</a>
+      <a href="/admin" id="nav-admin" aria-current="page">Обучение ассистента</a>
+      <a class="out" href="/logout" id="nav-out">Выйти</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Только для администратора</p>
+    <h1 style="font-size:clamp(36px,5vw,60px)">Обучение ассистента</h1>
+    <p class="lead">Корректировки — это указания ассистенту, как отвечать: что подчёркивать, от чего предостерегать, в каком виде давать рекомендации. Каждая активная корректировка сразу добавляется в системный промпт и действует на следующие запросы всех врачей. Правила безопасности стоят выше корректировок: если указание с ними расходится, система предупредит перед сохранением.</p>
+  </div>
+
+  <div class="admin-grid">
+    <section>
+      <form class="admin-add" id="add">
+        <h3>Новая корректировка</h3>
+        <textarea class="field" id="text" required placeholder="Например: «Для пациентов на метформине всегда добавляй пункт о контроле витамина B12» или «Черновик для пациента пиши не длиннее 8 строк»."></textarea>
+        <div id="addmsg"></div>
+        <button class="btn" type="submit">Сохранить в правила</button>
+      </form>
+
+      <h3 class="admin-h">Корректировки</h3>
+      <div id="list"><p class="hist-empty">Загрузка…</p></div>
+    </section>
+
+    <aside>
+      <h3 class="admin-h">Журнал изменений</h3>
+      <p class="src">Кто и когда добавил, выключил или включил корректировку. «Откатить сюда» возвращает набор активных корректировок к состоянию на этот момент; откат тоже попадает в журнал.</p>
+      <div id="log"></div>
+      <details class="base">
+        <summary>Базовые правила ассистента (не редактируются здесь)</summary>
+        <pre id="base"></pre>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><p>Изменения действуют сразу. Ранее сохранённые ответы в кэше после изменения правил не используются.</p></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/admin.js"></script>
+</body>
+</html>
