@@ -21,7 +21,7 @@
         let t = "<table><thead><tr>" + cells(l).map((c) => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
         i += 2;
         while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { t += "<tr>" + cells(lines[i]).map((c) => `<td>${c}</td>`).join("") + "</tr>"; i++; }
-        out += t + "</tbody></table>"; continue;
+        out += '<div class="tblx">' + t + "</tbody></table></div>"; continue;
       }
       let m;
       if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { out += `<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`; i++; continue; }
@@ -43,7 +43,17 @@
 
   // ---------- сообщения ----------
   let convId = null;
-  const EMPTY = '<div class="stub" id="empty">Опишите пациента или выберите пример справа.</div>';
+  const EXAMPLES = [
+    "Мужчина 48 лет, гипертоническая болезнь II стадии, принимает амлодипин и аторвастатин. Стресс, плохой сон. Что из формуляра можно рассмотреть и с чем быть осторожным?",
+    "Женщина 41 год, ожирение I степени, инсулинорезистентность (HOMA-IR 3,4), дефицит витамина D (18 нг/мл). Программа снижения веса на 14 дней.",
+    "Пациент 62 года, СД 2 типа (HbA1c 7,8%), ХБП С3а, на варфарине. Какие БАД из формуляра противопоказаны или требуют осторожности?",
+  ];
+  const EMPTY = `<div class="stub" id="empty">
+      <p class="stub-h">Опишите пациента в поле внизу и нажмите «Отправить»</p>
+      <p class="stub-s">Возраст, пол, диагнозы, лекарства с дозами, жалобы и цель заезда. Или начните с примера:</p>
+      <div class="ex-row">${EXAMPLES.map((e) => `<button class="ex" type="button">${esc(e)}</button>`).join("")}</div>
+      <p class="stub-s small">Запросы и ответы сохраняются в истории слева и видны только вам.</p>
+    </div>`;
 
   function add(role, text) {
     $("#empty")?.remove();
@@ -223,7 +233,12 @@
 
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; ask(t); });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("#form").requestSubmit(); } });
-  document.querySelectorAll(".ex").forEach((b) => b.addEventListener("click", () => { input.value = b.textContent.trim(); input.focus(); }));
+  log.addEventListener("click", (e) => { const b = e.target.closest(".ex"); if (!b) return; input.value = b.textContent.trim(); input.focus(); });
+  // Скрыть/показать историю, чтобы чат занял всю ширину.
+  const shell = $("#shell"), tg = $("#toggle-hist");
+  const setHist = (hide) => { shell.classList.toggle("nohist", hide); tg.textContent = hide ? "⇥ Показать историю" : "⇤ Скрыть историю"; localStorage.setItem("verba-hide-hist", hide ? "1" : ""); };
+  tg.addEventListener("click", () => setHist(!shell.classList.contains("nohist")));
+  setHist(localStorage.getItem("verba-hide-hist") === "1");
 
   (async () => {
     log.innerHTML = EMPTY;
@@ -232,7 +247,7 @@
     enabled = !!s.assistant_enabled;
     $("#model").textContent = enabled ? `модель ${s.model}` : "модель не подключена";
     send.disabled = !enabled;
-    if (!enabled) $("#empty").textContent = "Ассистент ещё не подключён: на сервере не задан ключ API. Формуляр уже доступен.";
+    if (!enabled) $("#empty").innerHTML = "Ассистент ещё не подключён: на сервере не задан ключ API. Формуляр уже доступен.";
     const about = new URLSearchParams(location.search).get("about");
     if (about) {
       // Убираем параметр, чтобы обновление страницы не отправляло запрос повторно.
