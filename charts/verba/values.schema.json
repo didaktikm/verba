@@ -12,7 +12,8 @@
     "chat",
     "cache",
     "web",
-    "ingress"
+    "ingress",
+    "admins"
   ],
   "properties": {
     "images": {
@@ -276,6 +277,14 @@
             }
           ]
         }
+      }
+    },
+    "admins": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9._-]+$"
       }
     }
   },

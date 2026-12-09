@@ -25,6 +25,8 @@ contains 'readOnlyRootFilesystem: true'
 contains 'runAsUser: 10001'
 contains 'kind: PersistentVolumeClaim'
 contains 'mountPath: /data'
+contains 'value: "/data/verba.sqlite"'
+contains 'value: "verbaadmin"'
 contains 'name: "verba-web"'
 [[ $(grep -c 'path: /healthz$' "$manifest") == 3 ]] || { printf 'Expected three health probes\n' >&2; exit 1; }
 absent 'kind: Ingress'
