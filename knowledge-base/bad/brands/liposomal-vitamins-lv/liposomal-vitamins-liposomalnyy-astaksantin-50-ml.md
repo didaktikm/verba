@@ -2,6 +2,8 @@
 
 > БАД. Не является лекарственным средством. Назначение — по решению врача VERBA; материал для внутреннего использования персоналом.
 
+![Liposomal Vitamins Липосомальный астаксантин, 50 мл](../../images/liposomal-vitamins-liposomalnyy-astaksantin-50-ml.jpg)
+
 | Поле | Значение |
 |---|---|
 | Артикул VERBA | 32327794291 |
@@ -43,8 +45,8 @@ _Нет данных в источниках — см. раздел «Пробе
 - БАД в VERBA.xlsx
 - Яндекс Диск «БАДЫ» / LVit / Liposomal Vitamins (каталог).pdf
 - Яндекс Диск «БАДЫ» / LVit / Liposomal Vitamins & Verba.pdf
+- Фото упаковки: liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/product/astaxanthin
 
 ## Пробелы и замечания
 
 - Нет данных: условия хранения.
-- Нет фото упаковки: в материалах VERBA его нет, на официальном сайте бренда не найдено.
