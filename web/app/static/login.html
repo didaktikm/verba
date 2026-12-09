@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход · VERBA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/verba.css">
+</head>
+<body class="login-body">
+<main class="login">
+  <section class="login-art">
+    <a class="brand" href="/"><span class="brand-word" style="color:#fff">VERBA</span></a>
+    <div>
+      <p class="eyebrow" style="color:rgba(255,255,255,.7)">Медицинский курорт · Подмосковье</p>
+      <h1 style="color:#fff;font-size:clamp(34px,4vw,56px)">Сервисы для врачей курорта</h1>
+      <p style="color:rgba(255,255,255,.8);max-width:440px;margin-top:20px">Формуляр БАД и ИИ-ассистент врача. Доступ только для медицинского персонала VERBA.</p>
+    </div>
+  </section>
+  <section class="login-form-wrap">
+    <form class="login-form" method="post" action="/login" autocomplete="on">
+      <p class="eyebrow">Вход для сотрудников</p>
+      <h2>Авторизация</h2>
+      <div class="notice" id="err" hidden>Неверный логин или пароль</div>
+      <label>Логин<input class="field" name="username" autocomplete="username" required autofocus></label>
+      <label>Пароль<input class="field" name="password" type="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" id="next" value="/formulary">
+      <button class="btn" type="submit">Войти</button>
+      <p class="login-help">Нет доступа? Обратитесь к администратору медицинского курорта.</p>
+      <a class="login-back" href="/">← На главную</a>
+    </form>
+  </section>
+</main>
+<script src="/static/js/login.js"></script>
+</body>
+</html>

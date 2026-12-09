@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ассистент врача · VERBA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/verba.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <nav class="nav">
+      <a href="/">О сервисе</a>
+      <a href="/formulary">Формуляр БАД</a>
+      <a href="/assistant" aria-current="page">Ассистент врача</a>
+      <a class="out" href="/logout">Выйти</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head" style="padding-bottom:24px">
+    <p class="eyebrow">Пилотная версия · <span id="model">модель не подключена</span></p>
+    <h1 style="font-size:clamp(36px,5vw,60px)">Ассистент врача</h1>
+    <p class="lead">Опишите задачи и состояние пациента: возраст, пол, диагнозы и их стадии, принимаемые препараты, цель заезда. Ассистент подберёт варианты из формуляра VERBA и подготовит черновик рекомендаций. Это поддержка решения, а не назначение: всё проверяет и утверждает врач.</p>
+  </div>
+
+  <div class="chat-shell">
+    <section class="chat" aria-label="Диалог с ассистентом">
+      <div class="log" id="log" aria-live="polite">
+        <div class="stub" id="empty">Начните с описания пациента или выберите пример справа.</div>
+      </div>
+      <form class="composer" id="form">
+        <textarea class="field" id="input" placeholder="Например: женщина 54 года, АГ 2 ст. на лозартане 50 мг, СД 2 типа на метформине, ИМТ 33, жалобы на плохой сон. Цель заезда — снижение веса." required></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn" id="send" type="submit">Отправить</button>
+          <button class="btn ghost small" id="reset" type="button">Новый пациент</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <div class="notice" style="margin-bottom:28px">Не вводите ФИО, даты рождения, номера карт и другие персональные данные. Ответы сохраняются в кэше сервиса, чтобы одинаковые запросы не пересчитывать.</div>
+      <h3>Примеры запросов</h3>
+      <button class="ex" type="button">Мужчина 48 лет, гипертоническая болезнь II стадии, принимает амлодипин и аторвастатин. Стресс, плохой сон. Что из формуляра можно рассмотреть и с чем быть осторожным?</button>
+      <button class="ex" type="button">Женщина 41 год, ожирение I степени, инсулинорезистентность (HOMA-IR 3,4), дефицит витамина D (18 нг/мл). Программа снижения веса на 14 дней.</button>
+      <button class="ex" type="button">Пациент 62 года, СД 2 типа (HbA1c 7,8%), ХБП С3а, на варфарине. Какие БАД из формуляра противопоказаны или требуют осторожности?</button>
+      <h3 style="margin-top:28px">Как работает</h3>
+      <ol class="rules">
+        <li>Ассистент проходит по всему формуляру VERBA и рекомендует только позиции из него, с артикулом. Одинаковые запросы отдаются из кэша.</li>
+        <li>Указывает дозировку из документации и сверяет противопоказания и лекарственные взаимодействия.</li>
+        <li>Отмечает, где данных не хватает, и что врачу нужно проверить.</li>
+        <li>Готовит черновик памятки для пациента, который врач правит вручную.</li>
+      </ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Ответы ИИ могут содержать ошибки. Решение о назначении принимает лечащий врач. БАД не является лекарственным средством и не заменяет назначенную терапию.</p>
+  </div>
+</footer>
+<script src="/static/js/assistant.js"></script>
+</body>
+</html>
