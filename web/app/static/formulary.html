@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формуляр БАД · VERBA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/verba.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <nav class="nav">
+      <a href="/">О сервисе</a>
+      <a href="/formulary" aria-current="page">Формуляр БАД</a>
+      <a href="/assistant">Ассистент врача</a>
+      <a class="out" href="/logout">Выйти</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Медицинский курорт VERBA</p>
+    <h1 style="font-size:clamp(36px,5vw,60px)">Формуляр БАД</h1>
+    <p class="lead">Перечень биологически активных добавок, используемых в программах курорта: состав, режим приёма, показания и ограничения по данным производителей и внутренних стандартов VERBA. Пометка <span class="gap-dot">●</span> означает, что в карточке есть пробелы в данных, которые нужно сверить с упаковкой.</p>
+  </div>
+
+  <div class="toolbar">
+    <input class="field search" id="q" type="search" placeholder="Поиск: название, состав, показание (например, «сон», «магний», «ЖКТ»)" autocomplete="off">
+    <select class="field" id="brand"><option value="">Все бренды</option></select>
+    <select class="field" id="goal"><option value="">Все цели заезда</option></select>
+  </div>
+  <p class="meta-line" id="meta">Загрузка…</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog class="sheet" id="sheet">
+  <div class="sheet-in">
+    <button class="sheet-close" id="close" aria-label="Закрыть">×</button>
+    <div id="detail"></div>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Информация носит справочный характер и предназначена для медицинских специалистов. БАД не является лекарственным средством.</p>
+    <p id="gen"></p>
+  </div>
+</footer>
+<script src="/static/js/formulary.js"></script>
+</body>
+</html>
