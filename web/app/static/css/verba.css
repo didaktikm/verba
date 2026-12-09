@@ -507,3 +507,9 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .sales-list td:nth-child(2) { min-width: 220px; }
 .sales-list td:nth-child(5), .sales-list td:nth-child(6) { min-width: 90px; }
 .chart .ref-t { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+/* главная: четыре плитки */
+.tools-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.tool .tag.done { margin-top: auto; margin-bottom: 14px; border-color: var(--green); color: var(--green); background: var(--green-l); border-radius: 999px; padding: 4px 12px; }
+.tool .tag.done + .more { margin-top: 0; }
+@media (max-width: 1200px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .tools-grid { grid-template-columns: 1fr; } }
