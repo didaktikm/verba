@@ -1,0 +1,659 @@
+{
+ "verbavita-liposomalnyy-glutation-60": {
+  "sku": "14186",
+  "title": "VERBAVITA Липосомальный глутатион, №60",
+  "file": "knowledge-base/bad/images/verbavita-liposomalnyy-glutation-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image1.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 3 (фото из материалов VERBA)"
+ },
+ "verbavita-liposomalnyy-kurkumin-detoks-60": {
+  "sku": "14184",
+  "title": "VERBAVITA Липосомальный куркумин «Детокс», №60",
+  "file": "knowledge-base/bad/images/verbavita-liposomalnyy-kurkumin-detoks-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image2.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 4 (фото из материалов VERBA)"
+ },
+ "verbavita-omega-3-kontsentrat-60": {
+  "sku": "14185",
+  "title": "VERBAVITA Омега-3 Концентрат, №60",
+  "file": "knowledge-base/bad/images/verbavita-omega-3-kontsentrat-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image4.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 6 (фото из материалов VERBA)"
+ },
+ "verbavita-liposomalnaya-alfa-lipoevaya-kislota-s-vitaminom-s-60-kaps": {
+  "sku": "14340",
+  "title": "VERBAVITA Липосомальная альфа-липоевая кислота с витамином С, 60 капс.",
+  "file": "knowledge-base/bad/images/verbavita-liposomalnaya-alfa-lipoevaya-kislota-s-vitaminom-s-60-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image3.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 5 (фото из материалов VERBA)"
+ },
+ "verbavita-microbiome-complex-30-stikov-5-g": {
+  "sku": "11764",
+  "title": "VERBAVITA Microbiome complex, 30 стиков × 5 г",
+  "file": "knowledge-base/bad/images/verbavita-microbiome-complex-30-stikov-5-g.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image6.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 8 (фото из материалов VERBA)"
+ },
+ "verbavita-magnesium-l-threonate-90-kaps": {
+  "sku": "11765",
+  "title": "VERBAVITA Magnesium L-Threonate, 90 капс.",
+  "file": "knowledge-base/bad/images/verbavita-magnesium-l-threonate-90-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image5.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 7 (фото из материалов VERBA)"
+ },
+ "now-5-htp-200-mg-s-glitsinom-taurinom-i-inozitolom-60-kaps": {
+  "sku": "04427",
+  "title": "NOW 5-HTP 200 мг с глицином, таурином и инозитолом, 60 капс.",
+  "file": "knowledge-base/bad/images/now-5-htp-200-mg-s-glitsinom-taurinom-i-inozitolom-60-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image27.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 33 (фото из материалов VERBA)"
+ },
+ "now-magniy-malat-magniya-1000-mg-180-tabl": {
+  "sku": "04020",
+  "title": "NOW Магний (малат магния 1000 мг), 180 табл.",
+  "file": "knowledge-base/bad/images/now-magniy-malat-magniya-1000-mg-180-tabl.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image28.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 34 (фото из материалов VERBA)"
+ },
+ "now-artishok-ekstrakt-lista-450-mg-90-kaps": {
+  "sku": "00206",
+  "title": "NOW Артишок (экстракт листа) 450 мг, 90 капс.",
+  "file": "knowledge-base/bad/images/now-artishok-ekstrakt-lista-450-mg-90-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image29.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 35 (фото из материалов VERBA)"
+ },
+ "now-vitamin-b12-1000-mkg-100-tabl-pastilki": {
+  "sku": "04419",
+  "title": "NOW Витамин B12 1000 мкг, 100 табл. (пастилки)",
+  "file": "knowledge-base/bad/images/now-vitamin-b12-1000-mkg-100-tabl-pastilki.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image31.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 37 (фото из материалов VERBA)"
+ },
+ "now-b-50-kompleks-100-tabl": {
+  "sku": "00245",
+  "title": "NOW B-50 комплекс, 100 табл.",
+  "file": "knowledge-base/bad/images/now-b-50-kompleks-100-tabl.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image32.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 38 (фото из материалов VERBA)"
+ },
+ "now-glitsin-1000-mg-100-kaps": {
+  "sku": "02708",
+  "title": "NOW Глицин 1000 мг, 100 капс.",
+  "file": "knowledge-base/bad/images/now-glitsin-1000-mg-100-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image33.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 39 (фото из материалов VERBA)"
+ },
+ "now-l-glyutamin-1000-mg-120-kaps": {
+  "sku": "05805",
+  "title": "NOW L-глютамин 1000 мг, 120 капс.",
+  "file": "knowledge-base/bad/images/now-l-glyutamin-1000-mg-120-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image34.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 40 (фото из материалов VERBA)"
+ },
+ "now-papayya-fermenty-180-zhevatelnyh-tabl": {
+  "sku": "06012",
+  "title": "NOW Папайя (ферменты), 180 жевательных табл.",
+  "file": "knowledge-base/bad/images/now-papayya-fermenty-180-zhevatelnyh-tabl.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image36.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 42 (фото из материалов VERBA)"
+ },
+ "now-hrom-200-mkg-100-tabl": {
+  "sku": "00234",
+  "title": "NOW Хром 200 мкг, 100 табл.",
+  "file": "knowledge-base/bad/images/now-hrom-200-mkg-100-tabl.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image38.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 44 (фото из материалов VERBA)"
+ },
+ "now-tsink-50-mg-120-kaps": {
+  "sku": "14619",
+  "title": "NOW Цинк 50 мг, 120 капс.",
+  "file": "knowledge-base/bad/images/now-tsink-50-mg-120-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image39.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 45 (фото из материалов VERBA)"
+ },
+ "biogena-7-soley-magniya": {
+  "sku": "08299",
+  "title": "Biogena 7 Солей Магния®",
+  "file": "knowledge-base/bad/images/biogena-7-soley-magniya.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image40.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 47 (фото из материалов VERBA)"
+ },
+ "biogena-l-tirozin-400-120": {
+  "sku": "12172",
+  "title": "Biogena L-тирозин 400, №120",
+  "file": "knowledge-base/bad/images/biogena-l-tirozin-400-120.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image41.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 48 (фото из материалов VERBA)"
+ },
+ "biogena-l-tirozin-400-60": {
+  "sku": "12171",
+  "title": "Biogena L-тирозин 400, №60",
+  "file": "knowledge-base/bad/images/biogena-l-tirozin-400-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image41.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 48 (фото из материалов VERBA)",
+  "note": "Изображение упаковки №120 (в Excel фото одно на обе фасовки)."
+ },
+ "biogena-msm-formula-metilsulfonilmetan": {
+  "sku": "12173",
+  "title": "Biogena MSM-Формула (метилсульфонилметан)",
+  "file": "knowledge-base/bad/images/biogena-msm-formula-metilsulfonilmetan.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image52.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 59 (фото из материалов VERBA)"
+ },
+ "biogena-artro-formula-4-gold": {
+  "sku": "08300",
+  "title": "Biogena Артро-Формула® 4 Голд",
+  "file": "knowledge-base/bad/images/biogena-artro-formula-4-gold.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image42.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 49 (фото из материалов VERBA)"
+ },
+ "biogena-bosvelliya-400": {
+  "sku": "08302",
+  "title": "Biogena Босвеллия 400",
+  "file": "knowledge-base/bad/images/biogena-bosvelliya-400.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_ESSENT_Weihrauch400_60Kps_125cc_2504-1769249593.png",
+  "page": "https://biogena.com/de-at/produkte/weihrauch-400-191",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/weihrauch-400-191"
+ },
+ "biogena-vitamin-d3-1000-kapli": {
+  "sku": "14559",
+  "title": "Biogena Витамин D3 1000, капли",
+  "file": "knowledge-base/bad/images/biogena-vitamin-d3-1000-kapli.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image44.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 51 (фото из материалов VERBA)"
+ },
+ "biogena-vitamin-d-2000-duo-gold": {
+  "sku": "08781",
+  "title": "Biogena Витамин D 2000 Дуо Голд",
+  "file": "knowledge-base/bad/images/biogena-vitamin-d-2000-duo-gold.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_EXCEPT_Gold_VitaminD2000DUO_Nutrigellets_60Kps_125cc_2504Kopie-1769250659.png",
+  "page": "https://biogena.com/de-at/produkte/vitamin-d-2000-duo-gold-278",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/vitamin-d-2000-duo-gold-278"
+ },
+ "biogena-vitamin-k2-100": {
+  "sku": "08304",
+  "title": "Biogena Витамин K2 100",
+  "file": "knowledge-base/bad/images/biogena-vitamin-k2-100.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image43.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 50 (фото из материалов VERBA)"
+ },
+ "biogena-gamma-aminomaslyanaya-kislota-500-gaba": {
+  "sku": "08306",
+  "title": "Biogena Гамма-аминомасляная кислота 500 (GABA)",
+  "file": "knowledge-base/bad/images/biogena-gamma-aminomaslyanaya-kislota-500-gaba.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image45.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 52 (фото из материалов VERBA)"
+ },
+ "biogena-diafit-formula": {
+  "sku": "87111",
+  "title": "Biogena ДиаФит®-Формула",
+  "file": "knowledge-base/bad/images/biogena-diafit-formula.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_ESSENT_DiaPhyt_Formula_60Kps_125cc_2506-1769154111.png",
+  "page": "https://biogena.com/de-at/produkte/diaphyt-formula-112",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/diaphyt-formula-112"
+ },
+ "biogena-dolotsim-forte-gold": {
+  "sku": "08308",
+  "title": "Biogena Долоцим® Форте Голд",
+  "file": "knowledge-base/bad/images/biogena-dolotsim-forte-gold.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image46.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 53 (фото из материалов VERBA)"
+ },
+ "biogena-zhelezo-vitamin-c": {
+  "sku": "08309",
+  "title": "Biogena Железо & Витамин C",
+  "file": "knowledge-base/bad/images/biogena-zhelezo-vitamin-c.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image47.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 54 (фото из материалов VERBA)"
+ },
+ "biogena-klinokol": {
+  "sku": "09172",
+  "title": "Biogena Клинокол®",
+  "file": "knowledge-base/bad/images/biogena-klinokol.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image48.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 55 (фото из материалов VERBA)"
+ },
+ "biogena-kolonbalans": {
+  "sku": "08311",
+  "title": "Biogena Колонбаланс®",
+  "file": "knowledge-base/bad/images/biogena-kolonbalans.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image49.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 56 (фото из материалов VERBA)"
+ },
+ "biogena-konfitsim": {
+  "sku": "08312",
+  "title": "Biogena Конфицим®",
+  "file": "knowledge-base/bad/images/biogena-konfitsim.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image50.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 57 (фото из материалов VERBA)"
+ },
+ "biogena-nutrifem-agnubalans": {
+  "sku": "08675",
+  "title": "Biogena Нутрифем Агнубаланс®",
+  "file": "knowledge-base/bad/images/biogena-nutrifem-agnubalans.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image51.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 58 (фото из материалов VERBA)"
+ },
+ "biogena-tri-soli-tsinka-9-mg": {
+  "sku": "08316",
+  "title": "Biogena Три соли цинка® 9 мг",
+  "file": "knowledge-base/bad/images/biogena-tri-soli-tsinka-9-mg.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_ESSENT_DreiSalz_Zink_60Kps_125cc_2504-1769154161.png",
+  "page": "https://biogena.com/de-at/produkte/dreisalz-zink-9-mg-128",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/dreisalz-zink-9-mg-128"
+ },
+ "biogena-osteokalbon-kompleks-gold": {
+  "sku": "08780",
+  "title": "Biogena Остеокальбон Комплекс® Голд",
+  "file": "knowledge-base/bad/images/biogena-osteokalbon-kompleks-gold.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_EXCEPT_Gold_OsteoCalbonKomplex_125cc_2504-1769250435.png",
+  "page": "https://biogena.com/de-at/produkte/osteo-calbon-komplex-gold-234",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/osteo-calbon-komplex-gold-234"
+ },
+ "biogena-formula-aminokisloty": {
+  "sku": "16021",
+  "title": "Biogena Формула «Аминокислоты»",
+  "file": "knowledge-base/bad/images/biogena-formula-aminokisloty.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_ESSENT_AufbauFormulaB_MAP_120Kps_275cc_2504-1769152864.png",
+  "page": "https://biogena.com/de-at/produkte/aufbau-formula-b-map-12-224",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/aufbau-formula-b-map-12-224",
+  "note": "Вероятное соответствие: Aufbau Formula B-MAP® 12 (аминокислотный комплекс) — сверить с упаковкой"
+ },
+ "biogena-fitoformula-pechen-podzheludochnaya": {
+  "sku": "17071",
+  "title": "Biogena Фитоформула «Печень/Поджелудочная»",
+  "file": "knowledge-base/bad/images/biogena-fitoformula-pechen-podzheludochnaya.jpg",
+  "source": "official",
+  "url": "https://assets.biogena.com/products/f=png,w=1000,background=%23ffffff/B_ESSENT_LeberGalleFormula_120Kps_275cc_2504-1769155582.png",
+  "page": "https://biogena.com/de-at/produkte/leber-galle-formula-258",
+  "label": "biogena.com (официальный сайт Biogena): https://biogena.com/de-at/produkte/leber-galle-formula-258",
+  "note": "Вероятное соответствие: Leber Galle Formula (артишок, расторопша, имбирь, одуванчик) — сверить с упаковкой"
+ },
+ "daygo-daigo-metabiotik": {
+  "sku": "00215",
+  "title": "Дайго (Daigo), метабиотик",
+  "file": "knowledge-base/bad/images/daygo-daigo-metabiotik.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image60.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 70 (фото из материалов VERBA)"
+ },
+ "daygo-lyuks-daigo-lux-metabiotik": {
+  "sku": "00246",
+  "title": "Дайго Люкс (Daigo Lux), метабиотик",
+  "file": "knowledge-base/bad/images/daygo-lyuks-daigo-lux-metabiotik.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image59.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 69 (фото из материалов VERBA)"
+ },
+ "daygo-daigo-30-sashe-10-ml": {
+  "sku": "10293",
+  "title": "Дайго (Daigo), 30 саше × 10 мл",
+  "file": "knowledge-base/bad/images/daygo-daigo-30-sashe-10-ml.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image60.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 70 (фото из материалов VERBA)",
+  "note": "Фото общее для линейки Дайго (в Excel — строка «Дайго»); фасовка 30 саше может выглядеть иначе."
+ },
+ "tamotsu-tamotsu-daigo": {
+  "sku": "16095",
+  "title": "Тамоцу (Tamotsu, Daigo)",
+  "file": "knowledge-base/bad/images/tamotsu-tamotsu-daigo.jpg",
+  "source": "yadisk_docx",
+  "yd_path": "/Daigo/4 Тамоцу.docx",
+  "member": "word/media/image1.png",
+  "label": "Яндекс Диск «БАДЫ»/Daigo/4 Тамоцу.docx (фото из материалов VERBA)"
+ },
+ "dr-ohhira-kollagen-pitevoy-om-x-plyus-10-flakonov-20-ml": {
+  "sku": "07387",
+  "title": "Dr. OHHIRA Коллаген питьевой OM-X® плюс, 10 флаконов × 20 мл",
+  "file": "knowledge-base/bad/images/dr-ohhira-kollagen-pitevoy-om-x-plyus-10-flakonov-20-ml.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image58.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 67 (фото из материалов VERBA)"
+ },
+ "dr-ohhira-fermentirovannyy-rastitelnyy-kompleks-om-x-60-kaps": {
+  "sku": "07386",
+  "title": "Dr. OHHIRA Ферментированный растительный комплекс OM-X®, 60 капс.",
+  "file": "knowledge-base/bad/images/dr-ohhira-fermentirovannyy-rastitelnyy-kompleks-om-x-60-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image57.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 66 (фото из материалов VERBA)"
+ },
+ "eydzh-breyker-metabolizm-age-breaker-metabolism-60-kaps": {
+  "sku": "09181",
+  "title": "Эйдж Брейкер «Метаболизм» (Age Breaker Metabolism), 60 капс.",
+  "file": "knowledge-base/bad/images/eydzh-breyker-metabolizm-age-breaker-metabolism-60-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image61.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 72 (фото из материалов VERBA)"
+ },
+ "fine-japan-gialuron-i-kollagen-plyus-10": {
+  "sku": "05784",
+  "title": "Fine Japan Гиалурон и Коллаген-Плюс, №10",
+  "file": "knowledge-base/bad/images/fine-japan-gialuron-i-kollagen-plyus-10.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image22.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 26 (фото из материалов VERBA)"
+ },
+ "fine-japan-glitsin-i-teanin-30": {
+  "sku": "05785",
+  "title": "Fine Japan Глицин и теанин, №30",
+  "file": "knowledge-base/bad/images/fine-japan-glitsin-i-teanin-30.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image21.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 25 (фото из материалов VERBA)"
+ },
+ "fine-japan-ekstrakt-palmy-serenoa-75": {
+  "sku": "05965",
+  "title": "Fine Japan Экстракт пальмы Сереноа, №75",
+  "file": "knowledge-base/bad/images/fine-japan-ekstrakt-palmy-serenoa-75.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image19.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 23 (фото из материалов VERBA)"
+ },
+ "fine-japan-granat-v-tabletkah-450": {
+  "sku": "32327793674",
+  "title": "Fine Japan Гранат в таблетках, №450",
+  "file": "knowledge-base/bad/images/fine-japan-granat-v-tabletkah-450.jpg",
+  "source": "yadisk_docx",
+  "yd_path": "/Fine Japan/4 Гранат в таблетках Fine Japan.docx",
+  "member": "word/media/image1.jpeg",
+  "label": "Яндекс Диск «БАДЫ»/Fine Japan/4 Гранат в таблетках Fine Japan.docx (фото из материалов VERBA)"
+ },
+ "nfo-astaksantin-astaxanthin-60": {
+  "sku": "12200",
+  "title": "NFO Астаксантин (Astaxanthin), №60",
+  "file": "knowledge-base/bad/images/nfo-astaksantin-astaxanthin-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image55.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 63 (фото из материалов VERBA)"
+ },
+ "nfo-legkodostupnoe-zhelezo-gentle-iron-100": {
+  "sku": "06535",
+  "title": "NFO Легкодоступное железо (Gentle Iron), №100",
+  "file": "knowledge-base/bad/images/nfo-legkodostupnoe-zhelezo-gentle-iron-100.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image56.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 64 (фото из материалов VERBA)"
+ },
+ "nfo-omega-3-forte-omega-3-forte-120": {
+  "sku": "06532",
+  "title": "NFO Омега-3 Форте (Omega-3 Forte), №120",
+  "file": "knowledge-base/bad/images/nfo-omega-3-forte-omega-3-forte-120.jpg",
+  "source": "yadisk_docx",
+  "yd_path": "/NFO/3 Омега-3 Форте №120.docx",
+  "member": "word/media/image1.png",
+  "label": "Яндекс Диск «БАДЫ»/NFO/3 Омега-3 Форте №120.docx (фото из материалов VERBA)"
+ },
+ "nfo-vitamin-d3-2000-me-100": {
+  "sku": "14618",
+  "title": "NFO Витамин D3 2000 МЕ, №100",
+  "file": "knowledge-base/bad/images/nfo-vitamin-d3-2000-me-100.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image54.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 62 (фото из материалов VERBA)"
+ },
+ "nfo-kompleks-tsinka-zinc-complex-90": {
+  "sku": "10291",
+  "title": "NFO Комплекс цинка (Zinc Complex), №90",
+  "file": "knowledge-base/bad/images/nfo-kompleks-tsinka-zinc-complex-90.jpg",
+  "source": "yadisk_docx",
+  "yd_path": "/NFO/4 Комплекс Цинка №90.docx",
+  "member": "word/media/image1.png",
+  "label": "Яндекс Диск «БАДЫ»/NFO/4 Комплекс Цинка №90.docx (фото из материалов VERBA)"
+ },
+ "nfo-lipid-balans-lipid-balance-120": {
+  "sku": "08730",
+  "title": "NFO Липид Баланс (Lipid Balance), №120",
+  "file": "knowledge-base/bad/images/nfo-lipid-balans-lipid-balance-120.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image53.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 61 (фото из материалов VERBA)"
+ },
+ "kwc-koenzim-q10-aktiv-60": {
+  "sku": "03230",
+  "title": "KWC Коэнзим Q10 Актив, №60",
+  "file": "knowledge-base/bad/images/kwc-koenzim-q10-aktiv-60.jpg",
+  "source": "yadisk_docx",
+  "yd_path": "/KWC/1 KWC Коэнзим Q10.docx",
+  "member": "word/media/image1.jpeg",
+  "label": "Яндекс Диск «БАДЫ»/KWC/1 KWC Коэнзим Q10.docx (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-bonap-bone-up-3-v-den-180-kaps": {
+  "sku": "14631",
+  "title": "Jarrow Formulas БонАп (Bone-Up) 3 в день, 180 капс.",
+  "file": "knowledge-base/bad/images/jarrow-formulas-bonap-bone-up-3-v-den-180-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image7.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 10 (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-metilfolat-400-mkg-60-kaps": {
+  "sku": "3233684",
+  "title": "Jarrow Formulas Метилфолат 400 мкг, 60 капс.",
+  "file": "knowledge-base/bad/images/jarrow-formulas-metilfolat-400-mkg-60-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image10.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 13 (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-taurin-1000-mg-100": {
+  "sku": "14623",
+  "title": "Jarrow Formulas Таурин 1000 мг, №100",
+  "file": "knowledge-base/bad/images/jarrow-formulas-taurin-1000-mg-100.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image15.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 18 (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-teanin-200-mg-60": {
+  "sku": "14622",
+  "title": "Jarrow Formulas Теанин 200 мг, №60",
+  "file": "knowledge-base/bad/images/jarrow-formulas-teanin-200-mg-60.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image16.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 19 (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-ubihinol-qh-absorb-100-mg-60-gel-kaps": {
+  "sku": "14500",
+  "title": "Jarrow Formulas Убихинол QH-Absorb 100 мг, 60 гел. капс.",
+  "file": "knowledge-base/bad/images/jarrow-formulas-ubihinol-qh-absorb-100-mg-60-gel-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image17.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 20 (фото из материалов VERBA)"
+ },
+ "jarrow-formulas-tsink-balans-100-kaps": {
+  "sku": "",
+  "title": "Jarrow Formulas Цинк Баланс, 100 капс.",
+  "file": "knowledge-base/bad/images/jarrow-formulas-tsink-balans-100-kaps.jpg",
+  "source": "yadisk_xlsx",
+  "yd_path": "/Обучение БАД.xlsx",
+  "member": "xl/media/image18.png",
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 21 (фото из материалов VERBA)"
+ },
+ "armolipid-armolipid-tabletki": {
+  "sku": "10292",
+  "title": "АрмоЛИПИД (ArmoLIPID), таблетки",
+  "file": "knowledge-base/bad/images/armolipid-armolipid-tabletki.jpg",
+  "source": "official",
+  "url": "https://www.armolipid.it/thumbs/1200%C3%97630%C3%9780%C3%97crop%C3%97webp/produit/B081BG2N6P-MAIN.jpg",
+  "page": "https://www.armolipid.it/product/armolipid-classic",
+  "label": "armolipid.it (официальный сайт ArmoLIPID): https://www.armolipid.it/product/armolipid-classic",
+  "note": "Итальянская упаковка ArmoLIPID (classic); российская может отличаться оформлением."
+ },
+ "solgar-folat-400-mkg-metafolin-100": {
+  "sku": "32327793508",
+  "title": "Solgar Фолат 400 мкг «Метафолин», №100",
+  "file": "knowledge-base/bad/images/solgar-folat-400-mkg-metafolin-100.jpg",
+  "source": "official",
+  "url": "https://cdn.shopify.com/s/files/1/0341/8718/2139/files/Solgar-folate-400ug-tablets-front.jpg",
+  "page": "https://solgar.co.uk/products/solgar-folate-as-metafolin-400-µg-tablets",
+  "label": "solgar.co.uk (официальный сайт Solgar UK): https://solgar.co.uk/products/solgar-folate-as-metafolin-400-µg-tablets",
+  "note": "Упаковка британского рынка; российская может отличаться оформлением."
+ },
+ "solgar-resveratrol-100-mg-60": {
+  "sku": "32327793496",
+  "title": "Solgar Ресвератрол 100 мг, №60",
+  "file": "knowledge-base/bad/images/solgar-resveratrol-100-mg-60.jpg",
+  "source": "official",
+  "url": "https://cdn.shopify.com/s/files/1/0341/8718/2139/files/Solgar-resveratrol-100mg-capsules.png",
+  "page": "https://solgar.co.uk/products/solgar-resveratrol-100-mg-vegetable-capsules-pack-of-60",
+  "label": "solgar.co.uk (официальный сайт Solgar UK): https://solgar.co.uk/products/solgar-resveratrol-100-mg-vegetable-capsules-pack-of-60",
+  "note": "Упаковка британского рынка; российская может отличаться оформлением."
+ },
+ "solgar-ester-s-plyus-vitamin-c-500-mg-50": {
+  "sku": "32327793510",
+  "title": "Solgar Эстер-С плюс витамин C 500 мг, №50",
+  "file": "knowledge-base/bad/images/solgar-ester-s-plyus-vitamin-c-500-mg-50.jpg",
+  "source": "official",
+  "url": "https://cdn.shopify.com/s/files/1/0341/8718/2139/files/Solgar-ester-c-plus-vitamin-c-capsules-front.png",
+  "page": "https://solgar.co.uk/products/solgar-ester-c-plus-500-mg-vitamin-c-vegetable-capsules",
+  "label": "solgar.co.uk (официальный сайт Solgar UK): https://solgar.co.uk/products/solgar-ester-c-plus-500-mg-vitamin-c-vegetable-capsules",
+  "note": "Упаковка британского рынка; российская может отличаться оформлением."
+ },
+ "solgar-glitsinat-magniya-60": {
+  "sku": "32327794382",
+  "title": "Solgar Глицинат магния, №60",
+  "file": "knowledge-base/bad/images/solgar-glitsinat-magniya-60.jpg",
+  "source": "official",
+  "url": "https://cdn.shopify.com/s/files/1/0341/8718/2139/files/Solgar-Magnesium-Glycinate-Capsules.png",
+  "page": "https://solgar.co.uk/products/solgar-magnesium-glycinate-capsules",
+  "label": "solgar.co.uk (официальный сайт Solgar UK): https://solgar.co.uk/products/solgar-magnesium-glycinate-capsules",
+  "note": "Упаковка британского рынка; российская может отличаться оформлением."
+ },
+ "liposomal-vitamins-liposomalnoe-zhelezo-health-complex-50-ml": {
+  "sku": "32327794290",
+  "title": "Liposomal Vitamins Липосомальное железо + Health Complex, 50 мл",
+  "file": "knowledge-base/bad/images/liposomal-vitamins-liposomalnoe-zhelezo-health-complex-50-ml.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild3833-3832-4365-a433-653038373630/04_Liposomal-Vitamin.png",
+  "page": "https://liposomalvitamins.ru/product/organic-iron-old",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/product/organic-iron-old"
+ },
+ "liposomal-vitamins-liposomalnyy-astaksantin-50-ml": {
+  "sku": "32327794291",
+  "title": "Liposomal Vitamins Липосомальный астаксантин, 50 мл",
+  "file": "knowledge-base/bad/images/liposomal-vitamins-liposomalnyy-astaksantin-50-ml.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild6233-3966-4837-a133-356461613733/_.png",
+  "page": "https://liposomalvitamins.ru/product/astaxanthin",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/product/astaxanthin"
+ },
+ "liposomal-vitamins-liposomalnyy-vitamin-e-50-ml": {
+  "sku": "32327794293",
+  "title": "Liposomal Vitamins Липосомальный витамин E, 50 мл",
+  "file": "knowledge-base/bad/images/liposomal-vitamins-liposomalnyy-vitamin-e-50-ml.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild3466-3933-4665-b736-626262323763/_.png",
+  "page": "https://liposomalvitamins.ru/vitamin-e",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/vitamin-e"
+ },
+ "liposomal-vitamins-liposomalnyy-koenzim-q10-vitamin-e-50-ml": {
+  "sku": "32327794292",
+  "title": "Liposomal Vitamins Липосомальный коэнзим Q10 + витамин E, 50 мл",
+  "file": "knowledge-base/bad/images/liposomal-vitamins-liposomalnyy-koenzim-q10-vitamin-e-50-ml.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild3363-6139-4338-b539-383163323034/03_Liposomal-Vitamin.png",
+  "page": "https://liposomalvitamins.ru/product/coenzyme-q10",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/product/coenzyme-q10"
+ },
+ "l-vit-liposomalnyy-trans-resveratrol-60-kaps": {
+  "sku": "32327794295",
+  "title": "L'VIT Липосомальный транс-ресвератрол, 60 капс.",
+  "file": "knowledge-base/bad/images/l-vit-liposomalnyy-trans-resveratrol-60-kaps.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild6366-6339-4562-a236-316261336538/resveratrol.png",
+  "page": "https://liposomalvitamins.ru/trans-resveratrol",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/trans-resveratrol"
+ },
+ "l-vit-liposomalnyy-tsink-vitamin-c-60-kaps": {
+  "sku": "32327794294",
+  "title": "L'VIT Липосомальный цинк + витамин C, 60 капс.",
+  "file": "knowledge-base/bad/images/l-vit-liposomalnyy-tsink-vitamin-c-60-kaps.jpg",
+  "source": "official",
+  "url": "https://static.tildacdn.com/tild3562-3232-4065-b663-383731646664/Zinc-cover.png",
+  "page": "https://liposomalvitamins.ru/product/zinc",
+  "label": "liposomalvitamins.ru (официальный сайт Liposomal Vitamins): https://liposomalvitamins.ru/product/zinc"
+ }
+}
