@@ -26,10 +26,20 @@ FIELDS = [("form", "Форма выпуска"), ("composition", "Состав")
           ("indications", "Показания / область применения"), ("contraindications", "Противопоказания и предупреждения"),
           ("storage", "Условия хранения")]
 KEY = ["composition", "dosage", "indications", "contraindications", "storage"]
+IMAGES = {}
+_ij = os.path.join(DATA, "images.json")
+if os.path.exists(_ij):
+    with open(_ij, encoding="utf-8") as _f:
+        IMAGES = json.load(_f)
+
 DISCLAIMER = "> БАД. Не является лекарственным средством. Назначение — по решению врача VERBA; материал для внутреннего использования персоналом."
 
 def page(p):
     L = [f"# {p['title']}", "", DISCLAIMER, ""]
+    img = IMAGES.get(slug(p["title"]))
+    has_img = bool(img) and os.path.exists(os.path.join(ROOT, img["file"]))
+    if has_img:
+        L += [f"![{p['title']}](../../images/{os.path.basename(img['file'])})", ""]
     L += ["| Поле | Значение |", "|---|---|",
           f"| Артикул VERBA | {p['sku'] or '— (нет в Excel)'} |",
           f"| Название в учёте | {p['name'].strip()} |",
@@ -47,15 +57,19 @@ def page(p):
     L += ["## Источники", ""]
     for s, _ in p["sources"]:
         L.append(f"- {s}")
+    if has_img:
+        L.append(f"- Фото упаковки: {img['label']}" + (f" — {img['note']}" if img.get("note") else ""))
     if p["enriched"]:
         L += ["", "### Дополнено из внешних источников", ""]
         for f, s in p["enriched"]:
             L.append(f"- **{f}** — {s}")
     gaps = [h for k, h in FIELDS if k in KEY and not p[k].strip()]
-    if p["notes"] or gaps:
+    if p["notes"] or gaps or not has_img:
         L += ["", "## Пробелы и замечания", ""]
         if gaps:
             L.append("- Нет данных: " + ", ".join(gaps).lower() + ".")
+        if not has_img:
+            L.append("- Нет фото упаковки: в материалах VERBA его нет, на официальном сайте бренда не найдено.")
         for n in p["notes"]:
             L.append(f"- {n}")
     return "\n".join(L) + "\n"
@@ -106,7 +120,11 @@ def main():
                 f.write(f"- [{p['title']}](brands/{p['path']})\n")
             f.write("\n")
     # data
-    cols = ["sku","title","name","brand","group","form","composition","dosage","indications","contraindications","storage","price","stock_xls","stock_ln","goals","not_bad","path"]
+    for p in P:
+        im = IMAGES.get(p["slug"])
+        p["image"] = im["file"] if im and os.path.exists(os.path.join(ROOT, im["file"])) else ""
+        p["image_source"] = im["label"] if p["image"] else ""
+    cols = ["sku","title","name","brand","group","form","composition","dosage","indications","contraindications","storage","price","stock_xls","stock_ln","goals","not_bad","path","image","image_source"]
     with open(os.path.join(DATA, "catalog.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(cols + ["missing_fields","enriched_from","sources","notes"])
@@ -125,7 +143,11 @@ def main():
                 f.write(f"| {p['sku'] or '—'} | {p['title']} | {', '.join(miss) or '—'} | {' '.join(p['notes']).replace('|','/') or '—'} |\n")
         full = sum(1 for p in P if all(p[k].strip() for k in KEY))
         f.write(f"\nЗаполнены все 5 ключевых полей: {full} из {len(P)} позиций.\n")
-    print(f"OK: {len(P)} позиций, {len(brands)} брендов")
+        noimg = [p for p in P if not p["image"]]
+        f.write(f"\n## Нет фото упаковки ({len(noimg)} из {len(P)})\n\n")
+        for p in noimg:
+            f.write(f"- {p['sku'] or '—'} — {p['title']}" + ("" if IMAGES.get(p["slug"]) else " (не найдено ни в материалах VERBA, ни на официальном сайте)") + "\n")
+    print(f"OK: {len(P)} позиций, {len(brands)} брендов, с фото: {sum(1 for p in P if p['image'])}")
 
 if __name__ == "__main__":
     main()

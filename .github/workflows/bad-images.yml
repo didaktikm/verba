@@ -1,0 +1,34 @@
+name: bad images
+# Скачивает фото упаковок БАД (data/bad/images.json) в knowledge-base/bad/images/
+# и пересобирает карточки базы знаний. Результат коммитится в main.
+on:
+  push:
+    branches: [main]
+    paths: ["data/bad/images.json", "tools/fetch_images.py", "tools/build_kb.py", ".github/workflows/bad-images.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bad-images
+  cancel-in-progress: false
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install pillow
+      - name: Скачать картинки
+        run: python3 tools/fetch_images.py
+      - name: Пересобрать базу знаний
+        run: python3 tools/build_kb.py
+      - name: Закоммитить изменения
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add knowledge-base data docs
+          if git diff --cached --quiet; then echo "Нет изменений"; exit 0; fi
+          git commit -m "БАД: картинки упаковок и пересборка карточек [автоматически]"
+          git pull --rebase origin main
+          git push origin HEAD:main
