@@ -1,8 +1,8 @@
-"""VERBA для врачей: формуляр БАД и ИИ-ассистент.
+"""VERBA для врачей: каталог БАД и ИИ-ассистент.
 
 Переменные окружения:
   Любой OpenAI-совместимый провайдер (/chat/completions):
-  OPENAI_API_KEY      ключ (без него ассистент выключен, формуляр работает)
+  OPENAI_API_KEY      ключ (без него ассистент выключен, каталог работает)
   OPENAI_BASE_URL     по умолчанию https://agents.ai.atechlab.ru/v1
   OPENAI_MODEL        по умолчанию jun/ext/gpt-6.2-sol
   OPENAI_REASONING    reasoning_effort (low|medium|high); пусто = не передавать
@@ -436,7 +436,7 @@ async def safety_check(text: str) -> str:
 def directives_list(admin: str = Depends(require_admin)):
     prompt, _ = current_prompt()
     return {"directives": STORE.directives(), "log": STORE.log(),
-            "prompt_tail": prompt[len(SYSTEM_PROMPT):], "base_rules": SYSTEM_PROMPT.split("ФОРМУЛЯР VERBA")[0]}
+            "prompt_tail": prompt[len(SYSTEM_PROMPT):], "base_rules": SYSTEM_PROMPT.split("КАТАЛОГ VERBA")[0]}
 
 
 @app.post("/api/admin/directives")
