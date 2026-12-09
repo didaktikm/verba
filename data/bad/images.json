@@ -87,7 +87,8 @@
   "source": "yadisk_xlsx",
   "yd_path": "/Обучение БАД.xlsx",
   "member": "xl/media/image31.png",
-  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 37 (фото из материалов VERBA)"
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 37 (фото из материалов VERBA)",
+  "note": "На фото в материалах VERBA — NOW B-12 2000 мкг; в учёте 1000 мкг, сверить с упаковкой."
  },
  "now-b-50-kompleks-100-tabl": {
   "sku": "00245",
@@ -105,7 +106,8 @@
   "source": "yadisk_xlsx",
   "yd_path": "/Обучение БАД.xlsx",
   "member": "xl/media/image33.png",
-  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 39 (фото из материалов VERBA)"
+  "label": "Яндекс Диск «БАДЫ» / Обучение БАД.xlsx, строка 39 (фото из материалов VERBA)",
+  "note": "На фото в материалах VERBA — NOW Glycine Pure Powder (порошок 454 г); в учёте капсулы 1000 мг, сверить с упаковкой."
  },
  "now-l-glyutamin-1000-mg-120-kaps": {
   "sku": "05805",
@@ -557,7 +559,7 @@
   "title": "АрмоЛИПИД (ArmoLIPID), таблетки",
   "file": "knowledge-base/bad/images/armolipid-armolipid-tabletki.jpg",
   "source": "official",
-  "url": "https://www.armolipid.it/thumbs/1200%C3%97630%C3%9780%C3%97crop%C3%97webp/produit/B081BG2N6P-MAIN.jpg",
+  "url": "https://www.armolipid.it/thumbs/800%C3%97800%C3%9790%C3%97crop%C3%97webp/produit/B081BG2N6P-MAIN.jpg",
   "page": "https://www.armolipid.it/product/armolipid-classic",
   "label": "armolipid.it (официальный сайт ArmoLIPID): https://www.armolipid.it/product/armolipid-classic",
   "note": "Итальянская упаковка ArmoLIPID (classic); российская может отличаться оформлением."
