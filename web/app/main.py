@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block
+from .sales import Sales
 from .store import Store
 
 log = logging.getLogger("verba")
@@ -65,6 +66,9 @@ SYSTEM_PROMPT = build_system_prompt(KB["products"])
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
 CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
+SALES = Sales(os.getenv("DB_PATH", "/data/verba.sqlite"), KB["products"], KB_PATH.parent / "therapists.json")
+if os.getenv("SALES_DEMO", "1") == "1" and not SALES.has_data():
+    SALES.generate_demo(seed=2026)
 
 
 def current_prompt() -> tuple[str, str]:
@@ -225,6 +229,11 @@ def admin_page(request: Request):
     if session_user(request) not in ADMINS:
         return RedirectResponse("/assistant", status_code=303)
     return FileResponse(STATIC / "admin.html")
+
+
+@app.get("/sales", dependencies=[Depends(require_page)])
+def sales_page():
+    return FileResponse(STATIC / "sales.html")
 
 
 @app.get("/images/{name}", dependencies=[Depends(require_api)])
@@ -452,3 +461,96 @@ class RollbackIn(BaseModel):
 @app.post("/api/admin/rollback")
 def directives_rollback(body: RollbackIn, admin: str = Depends(require_admin)):
     return {"changed": STORE.rollback_to(body.at, admin)}
+
+
+# ---------- продажи БАД и мотивация ----------
+YM = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def _sales_scope(request: Request) -> tuple[bool, dict | None]:
+    """(админ?, терапевт текущего пользователя)."""
+    u = current_user(request)
+    return u in ADMINS, SALES.therapist_for_login(u)
+
+
+def _end_month(end: str | None) -> str:
+    if end and YM.match(end):
+        return end
+    t = time.localtime()
+    return f"{t.tm_year:04d}-{t.tm_mon:02d}"
+
+
+@app.get("/api/sales/summary", dependencies=[Depends(require_api)])
+def sales_summary(request: Request, months: int = 3, end: str | None = None, therapist: int | None = None):
+    admin, me_t = _sales_scope(request)
+    n = months if months in (1, 3, 6, 12) else 3
+    if not admin:
+        if not me_t:
+            raise HTTPException(404, "Ваша учётная запись пока не привязана к врачу. Обратитесь к администратору.")
+        therapist = me_t["id"]
+    data = SALES.summary(_end_month(end), n, only=therapist)
+    data.update(admin=admin, me=me_t and me_t["id"])
+    return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/sales/therapist/{tid}/month/{ym}", dependencies=[Depends(require_api)])
+def sales_month(tid: int, ym: str, request: Request):
+    admin, me_t = _sales_scope(request)
+    if not YM.match(ym):
+        raise HTTPException(400, "Месяц в формате ГГГГ-ММ")
+    if not admin and not (me_t and me_t["id"] == tid):
+        raise HTTPException(403, "Можно смотреть только свои продажи")
+    t = SALES.therapist(tid)
+    if not t:
+        raise HTTPException(404, "Врач не найден")
+    d = SALES.month_detail(tid, ym)
+    d["therapist"] = {k: t[k] for k in ("id", "name", "title", "photo", "fictional")}
+    return JSONResponse(d, headers={"Cache-Control": "no-store"})
+
+
+class RatesIn(BaseModel):
+    rates: dict
+
+
+@app.get("/api/admin/sales/settings")
+def sales_settings(admin: str = Depends(require_admin)):
+    return {"rates": SALES.rates(), "therapists": SALES.therapists(), "demo_rows": SALES.demo_count(),
+            "users": sorted(USERS)}
+
+
+@app.post("/api/admin/sales/rates")
+def sales_rates(body: RatesIn, admin: str = Depends(require_admin)):
+    try:
+        r = SALES.set_rates(body.rates)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Ставки должны быть числами")
+    log.info("sales rates changed by %s", admin)
+    return {"rates": r}
+
+
+class DemoIn(BaseModel):
+    action: str
+
+
+@app.post("/api/admin/sales/demo")
+def sales_demo(body: DemoIn, admin: str = Depends(require_admin)):
+    if body.action == "wipe":
+        SALES.wipe_demo()
+    elif body.action == "regenerate":
+        SALES.generate_demo()
+    else:
+        raise HTTPException(400, "action: wipe или regenerate")
+    log.info("sales demo %s by %s", body.action, admin)
+    return {"demo_rows": SALES.demo_count()}
+
+
+class LoginIn(BaseModel):
+    login: str | None = None
+
+
+@app.post("/api/admin/therapists/{tid}")
+def therapist_login(tid: int, body: LoginIn, admin: str = Depends(require_admin)):
+    if not SALES.therapist(tid):
+        raise HTTPException(404, "Врач не найден")
+    SALES.set_login(tid, body.login)
+    return {"ok": True}
