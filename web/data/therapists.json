@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "popova",
+    "name": "Попова Ирина Евгеньевна",
+    "title": "Главный врач, врач-терапевт, майер-терапевт, врач-диетолог",
+    "photo": "/static/img/doctors/popova.jpg",
+    "source": "https://verbamayr.ru/medicine/personal/#physician-popova-irina-evgenevna"
+  },
+  {
+    "slug": "kondalskaya",
+    "name": "Кондальская Юлия Олеговна",
+    "title": "Заместитель главного врача по медицинской части, врач-терапевт, майер-терапевт, врач-кардиолог",
+    "photo": "/static/img/doctors/kondalskaya.jpg",
+    "source": "https://verbamayr.ru/medicine/personal/#physician-kondalskaya-yuliya-olegovna"
+  },
+  {
+    "slug": "verigina",
+    "name": "Веригина Мария Михайловна",
+    "title": "Заведующий консультативно-диагностическим отделением - врач-терапевт, майер-терапевт",
+    "photo": "/static/img/doctors/verigina.jpg",
+    "source": "https://verbamayr.ru/medicine/personal/#physician-verigina-mariya-mikhaylovna"
+  },
+  {
+    "slug": "zakharenko",
+    "name": "Захаренко Полина Андреевна",
+    "title": "Врач-терапевт, майер-терапевт",
+    "photo": "/static/img/doctors/zakharenko.jpg",
+    "source": "https://verbamayr.ru/medicine/personal/#physician-zakharenko-polina-andreevna"
+  },
+  {
+    "slug": "agibalova",
+    "name": "Агибалова Карина Валерьевна",
+    "title": "Врач-терапевт, майер-терапевт, сомнолог",
+    "photo": "/static/img/doctors/agibalova.jpg",
+    "source": "https://verbamayr.ru/medicine/personal/#physician-agibalova-karina-valerevna"
+  }
+]

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Продажи и мотивация · VERBA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/verba.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="logo" src="/static/img/site/logo-dark.png" alt="VERBA — медицинский курорт" width="186" height="53"><span class="brand-sub">Сервисы для врачей</span></a>
+    <nav class="nav">
+      <a href="/">О сервисе</a>
+      <a href="/formulary">Формуляр БАД</a>
+      <a href="/assistant">Ассистент врача</a>
+      <a href="/sales" aria-current="page">Продажи</a>
+      <a href="/admin" id="nav-admin" hidden>Обучение ассистента</a>
+      <a class="out" href="/logout" id="nav-out">Выйти</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero" style="--bg:url(/static/img/site/lounge.jpg);--pos:center 55%">
+  <div class="wrap page-hero-in">
+    <p class="eyebrow" id="hero-eyebrow">Продажи БАД и мотивация</p>
+    <h1 id="hero-title">Продажи и мотивация</h1>
+    <p class="lead" id="hero-lead">Личные продажи БАД по месяцам и доход по системе оплаты и мотивации врача-терапевта: гарантированная часть, консультации, звонки, назначения, дежурства, исследования и процент от продаж БАД.</p>
+  </div>
+</section>
+
+<main class="wrap sales">
+  <p class="demo-note" id="demo-note" hidden><b>Демо-данные.</b> Продажи и показатели сгенерированы случайно для показа интерфейса и не относятся к реальной работе врачей. Ставки примерные. Демо-данные удаляются в настройках ниже, когда начнётся учёт реальных продаж.</p>
+
+  <div class="sales-bar" role="group" aria-label="Период">
+    <div class="seg" id="period">
+      <button type="button" data-n="1">Месяц</button>
+      <button type="button" data-n="3">3 месяца</button>
+      <button type="button" data-n="12">Год</button>
+    </div>
+    <label class="sales-end">по <select class="field" id="end"></select></label>
+    <span class="crumbs" id="crumbs"></span>
+  </div>
+
+  <div id="err"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="charts">
+    <figure class="chart-card"><figcaption>Продажи БАД, ₽ по месяцам</figcaption><div class="chart" id="ch-bad"></div></figure>
+    <figure class="chart-card"><figcaption id="ch-inc-cap">Доход по мотивации, ₽ по месяцам</figcaption><div class="chart" id="ch-inc"></div></figure>
+  </div>
+
+  <section id="view"></section>
+
+  <section class="sales-admin" id="admin" hidden>
+    <details>
+      <summary>Настройки мотивации и данных</summary>
+      <div class="sa-grid">
+        <form id="rates" class="sa-rates">
+          <h3>Ставки</h3>
+          <p class="src">Значения из документа «Система оплаты и мотивации». Изменения сразу пересчитывают доход за все месяцы.</p>
+          <div class="rates-grid" id="rates-fields"></div>
+          <div id="rates-msg"></div>
+          <button class="btn small" type="submit">Сохранить ставки</button>
+        </form>
+        <div>
+          <h3>Учётные записи врачей</h3>
+          <p class="src">Врач видит только свои продажи и доход. Привяжите логин к врачу; новые логины и пароли добавляются в секрет на сервере.</p>
+          <div id="logins"></div>
+          <h3 style="margin-top:28px">Демо-данные</h3>
+          <p class="src" id="demo-info"></p>
+          <div class="sa-actions">
+            <button class="btn ghost small" type="button" id="demo-regen">Пересоздать демо-данные</button>
+            <button class="btn ghost small" type="button" id="demo-wipe">Удалить демо-данные</button>
+          </div>
+          <div id="demo-msg"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <p class="ethic">Исследования и процедуры назначаются по медицинским показаниям, БАД рекомендуются при обоснованной необходимости. Финансовые показатели не являются квотой назначений.</p>
+</main>
+
+<footer class="foot"><div class="wrap"><img class="foot-logo" src="/static/img/site/logo-light.png" alt="VERBA" width="150" height="43"><p>Суммы в рублях, до вычета НДФЛ. Расчёт по примерным ставкам, порядок начислений уточняется.</p></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/sales.js"></script>
+</body>
+</html>
