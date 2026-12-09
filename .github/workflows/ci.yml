@@ -44,7 +44,7 @@ jobs:
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - name: Rebuild formulary data from tools/products.py and check chart
         run: |
-          python3 web/tools/export_kb.py tools/products.py web/data/kb.json
+          python3 web/tools/export_kb.py tools/products.py web/data/kb.json data/bad/images.json
           bash scripts/check-chart.sh
       - name: Build local image and smoke-test it
         env:
