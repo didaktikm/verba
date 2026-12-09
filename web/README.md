@@ -72,7 +72,7 @@ kubectl -n verba create secret generic verba-web \
   --from-literal=OPENAI_API_KEY="<ключ>" \
   --from-literal=ACCESS_USERS='verba:verba' \
   --from-literal=SESSION_SECRET="$(openssl rand -hex 32)"
-# TLS-сертификат для verba.fdecraft.ru — Secret verba-fdecraft-tls (kubernetes.io/tls)
+# TLS: сертификат verba-fdecraft-tls выпускает cert-manager (ClusterIssuer letsencrypt-prod), нужна A-запись verba.fdecraft.ru -> IP Traefik
 ```
 
 Ручная выкатка с машины с доступом к кластеру:
