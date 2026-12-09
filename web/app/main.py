@@ -253,7 +253,7 @@ def products():
 def status():
     return {"assistant_enabled": bool(OPENAI_API_KEY), "model": OPENAI_MODEL, "products": len(KB["products"]),
             "cache": CACHE.enabled,
-            "kb_generated_at": KB.get("generated_at")}
+            "kb_generated_at": KB.get("generated_at"), "prompt_version": PROMPT_VERSION}
 
 
 class Msg(BaseModel):
