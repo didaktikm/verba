@@ -11,7 +11,7 @@ existingSecret: verba-web
 
 llm:
   baseUrl: https://agents.ai.atechlab.ru/v1
-  model: jun-qwen-3.8
+  model: jun/ext/gpt-6.2-sol
   systemRole: system      # developer — для моделей OpenAI
   reasoningEffort: ""     # low|medium|high, если модель поддерживает
   maxTokens: 4000

@@ -18,7 +18,7 @@
 - `app/static/` — HTML/CSS/JS без сборки. Шрифт Clear Sans (как на verbamayr.ru, лицензия Apache 2.0) лежит локально.
 - `data/kb.json` — формуляр, сгенерированный из `tools/products.py` (база знаний в корне репозитория) скриптом `tools/export_kb.py`. Данные руками в JSON не правим.
 
-Модель: подходит любой OpenAI-совместимый API (`/v1/chat/completions`). По умолчанию `jun-qwen-3.8` через `https://agents.ai.atechlab.ru/v1`. Переключение на OpenAI GPT-6.2 Sol без пересборки: `OPENAI_BASE_URL=https://api.openai.com/v1`, `OPENAI_MODEL=gpt-6.2-sol`, `OPENAI_SYSTEM_ROLE=developer`, `OPENAI_REASONING=medium`.
+Модель: подходит любой OpenAI-совместимый API (`/v1/chat/completions`). По умолчанию `jun/ext/gpt-6.2-sol` (прокси на OpenAI GPT-6.2 Sol) через `https://agents.ai.atechlab.ru/v1`: ответ около 27 секунд. Замер 09.12.2026 на одном запросе: jun-qwen-3.8 — 5–8 минут, jun-qwen-3.6 — около 1,5 минуты, но окно 32 тыс. токенов и сбои с иероглифами. Переключение на OpenAI GPT-6.2 Sol без пересборки: `OPENAI_BASE_URL=https://api.openai.com/v1`, `OPENAI_MODEL=gpt-6.2-sol`, `OPENAI_SYSTEM_ROLE=developer`, `OPENAI_REASONING=medium`.
 
 **Кэш ответов.** Каждый ответ сохраняется в SQLite (`/data/cache.sqlite`, том PVC). Повтор того же запроса (без учёта регистра, лишних пробелов и знаков в конце) отдаётся мгновенно с пометкой «из кэша», без повторного прохода модели по формуляру. В ключ входят модель, версия формуляра и версия правил (`PROMPT_VERSION` в `app/prompt.py`), поэтому после обновления базы БАД или правил старые ответы не используются. Кнопка «Пересчитать» под ответом запрашивает модель заново и обновляет кэш. Срок хранения — `CACHE_TTL_DAYS` (30 дней). В кэше лежит текст запросов врачей, поэтому персональные данные пациентов туда вводить нельзя.
 
@@ -30,7 +30,7 @@
 |---|---|---|
 | `OPENAI_API_KEY` | — | ключ API; без него ассистент выключен, формуляр работает |
 | `OPENAI_BASE_URL` | `https://agents.ai.atechlab.ru/v1` | OpenAI-совместимый endpoint |
-| `OPENAI_MODEL` | `jun-qwen-3.8` | модель |
+| `OPENAI_MODEL` | `jun/ext/gpt-6.2-sol` | модель |
 | `OPENAI_SYSTEM_ROLE` | `system` | `developer` для моделей OpenAI |
 | `OPENAI_REASONING` | — | `low` / `medium` / `high`, если модель поддерживает |
 | `OPENAI_MAX_TOKENS` | `4000` | лимит длины ответа |
