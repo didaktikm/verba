@@ -46,7 +46,8 @@
         "enabled",
         "className",
         "host",
-        "tls"
+        "tls",
+        "redirectHttps"
       ],
       "properties": {
         "enabled": {
@@ -70,7 +71,8 @@
           "additionalProperties": false,
           "required": [
             "enabled",
-            "secretName"
+            "secretName",
+            "clusterIssuer"
           ],
           "properties": {
             "enabled": {
@@ -85,8 +87,21 @@
                   "$ref": "#/definitions/dnsName"
                 }
               ]
+            },
+            "clusterIssuer": {
+              "anyOf": [
+                {
+                  "const": ""
+                },
+                {
+                  "$ref": "#/definitions/dnsName"
+                }
+              ]
             }
           }
+        },
+        "redirectHttps": {
+          "type": "boolean"
         }
       },
       "allOf": [

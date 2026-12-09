@@ -40,7 +40,12 @@ contains 'kind: Ingress'
 contains 'host: "verba.fdecraft.ru"'
 contains 'secretName: "verba-fdecraft-tls"'
 contains 'name: "ghcr-pull"'
+contains 'cert-manager.io/cluster-issuer: "letsencrypt-prod"'
+contains 'kind: Middleware'
+contains 'router.middlewares: "default-web-check-https-redirect@kubernetescrd"'
 absent 'kind: Secret'
+render "${prod[@]}" --set ingress.redirectHttps=false
+absent 'kind: Middleware'
 
 reject -f "$chart/values-prod.yaml"
 reject -f "$chart/values-prod.yaml" --set-string images.web=verba:latest

@@ -9,3 +9,4 @@ ingress:
   tls:
     enabled: true
     secretName: verba-fdecraft-tls
+    clusterIssuer: letsencrypt-prod

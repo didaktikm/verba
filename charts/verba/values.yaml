@@ -42,7 +42,11 @@ ingress:
   enabled: false
   className: traefik
   host: ""
+  # Второй Ingress на entrypoint web с редиректом на https (только при tls.enabled).
+  redirectHttps: true
   tls:
     enabled: false
-    # При включённом TLS — имя уже существующего kubernetes.io/tls Secret.
+    # Имя kubernetes.io/tls Secret. С clusterIssuer его выпустит cert-manager,
+    # без него Secret должен уже существовать.
     secretName: ""
+    clusterIssuer: ""
