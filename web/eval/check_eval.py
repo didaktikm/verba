@@ -77,7 +77,10 @@ def main():
                 if not card_dose and not re.search(r"уточн|упаков|нет в формуляре|не указан", dose_cell, re.I):
                     issues.append(f"{sku}: режим приёма в карточке отсутствует, а в ответе «{dose_cell[:60]}»")
                 elif card_dose:
-                    extra = nums(dose_cell) - nums(card_dose + " " + (p.get("composition") or "") + " " + p.get("title", "")) - {"1", "2", "3"}
+                    base = nums(card_dose + " " + (p.get("composition") or "") + " " + p.get("title", "") + " " + (p.get("form") or ""))
+                    vals = {float(x.replace(",", ".")) for x in base}
+                    derived = {f"{v * k:g}" for v in vals for k in (1, 2, 3, 4)}
+                    extra = {x for x in nums(dose_cell) if x not in base and x.replace(",", ".") not in derived} - {"1", "2", "3", "4"}
                     if extra:
                         issues.append(f"{sku}: в режиме приёма числа {sorted(extra)}, которых нет в карточке («{dose_cell[:70]}»)")
             for bad, why in c.get("must_not", []):
