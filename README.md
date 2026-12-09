@@ -35,7 +35,7 @@ Verba/
     ├── products.py                 ← ИСТОЧНИК ДАННЫХ: все карточки в одном файле
     ├── build_kb.py                 ← генератор Markdown/CSV/JSON/отчёта о пробелах
     ├── fetch_images.py             ← скачивание фото упаковок по data/bad/images.json
-    └── import_bitrix24.py          ← загрузка в Битрикс24 через REST 3.0 (по умолчанию dry-run)
+    └── import_bitrix24.py          ← загрузка, обновление, сверка и откат в Битрикс24 (REST 3.0; по умолчанию только план)
 ```
 
 ## Как устроена карточка БАД
@@ -87,15 +87,31 @@ Verba/
 
 Сгенерированные файлы в `knowledge-base/` и `data/` вручную не правим — они перезаписываются генератором (кроме `knowledge-base/bad/guides/*`, кроме `po-celyam.md`).
 
-## Для IT VERBA: импорт в Битрикс24 кратко
+## Для IT VERBA: публикация в Битрикс24 «База знаний 2.0»
+
+Те же материалы публикуются в Базе знаний 2.0 корпоративного портала, чтобы врачи и администраторы видели одну версию данных. Источник правды — этот репозиторий. На портал данные загружает скрипт `tools/import_bitrix24.py`: он работает через REST 3.0 и не требует сторонних библиотек.
+
+**Пошаговая инструкция: [`docs/bitrix24-import.md`](docs/bitrix24-import.md).** В ней описаны права на портале, создание вебхука, загрузка, проверка, обновление без дублей, откат и частые ошибки.
+
+Что понадобится:
+
+- портал с Базой знаний 2.0: облако на любом тарифе или коробка «Корпоративный портал» / «Энтерпрайз»;
+- входящий вебхук с правом `note`, адрес вида `https://<портал>/rest/api/<user_id>/<код>/` (обязательно с `/rest/api/`);
+- Python 3.8+ на компьютере с доступом к порталу.
+
+Команды:
 
 ```bash
-python3 tools/import_bitrix24.py                     # план, ничего не отправляет
-export B24_WEBHOOK="https://<портал>.bitrix24.ru/rest/api/<user_id>/<token>/"   # вебхук со scope note
-python3 tools/import_bitrix24.py --apply             # создать базу «БАД VERBA» и 104 документа
+git clone https://github.com/didaktikm/verba.git && cd verba
+python3 tools/import_bitrix24.py                       # 1. план: 104 документа, 72 фото (ничего не отправляет)
+export B24_WEBHOOK="https://<портал>/rest/api/<user_id>/<код>/"
+python3 tools/import_bitrix24.py --check               # 2. проверить вебхук и права
+python3 tools/import_bitrix24.py --apply               # 3. загрузить в новую базу «БАД VERBA» и сверить
+python3 tools/import_bitrix24.py --update data/bad/bitrix24-import-<ID>.json    # потом: обновить без дублей
+python3 tools/import_bitrix24.py --rollback data/bad/bitrix24-import-<ID>.json --yes   # при необходимости: откат в корзину
 ```
 
-Подробно: [`docs/bitrix24-import.md`](docs/bitrix24-import.md).
+Журнал `data/bad/bitrix24-import-<ID>.json` создаётся при загрузке. Он нужен для обновлений и отката, его надо сохранить. Код вебхука — это пароль, его нельзя коммитить и пересылать.
 
 ## Дальше
 
