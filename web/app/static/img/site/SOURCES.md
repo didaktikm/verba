@@ -21,5 +21,5 @@
 | lounge.jpg | Отель | лаунж с креслами |
 | phyto-bar.jpg | Spa центр | фито-бар со злаками |
 | clinic.jpg | Медицинские кабинеты | косметологический кабинет с видом на лес |
-| verba-2026-horizontal-dark.svg | шаблон сайта | логотип VERBA, тёмные буквы |
-| verba-2026-horizontal-light.svg | шаблон сайта | логотип VERBA, светлые буквы (для тёмного фона) |
+| logo-dark.png (вырезано из verba-2026-horizontal-dark.svg) | шаблон сайта | логотип VERBA, тёмные буквы |
+| logo-light.png (вырезано из verba-2026-horizontal-light.svg) | шаблон сайта | логотип VERBA, светлые буквы (для тёмного фона) |

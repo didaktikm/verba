@@ -11,7 +11,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <a class="brand" href="/"><img class="logo" src="/static/img/site/logo-dark.png" alt="VERBA — медицинский курорт" width="186" height="53"><span class="brand-sub">Сервисы для врачей</span></a>
     <nav class="nav">
       <a href="/">О сервисе</a>
       <a href="/formulary">Формуляр БАД</a>
@@ -22,12 +22,14 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="page-head">
+<section class="page-hero" style="--bg:url(/static/img/site/park.jpg);--pos:center 60%">
+  <div class="wrap page-hero-in">
     <p class="eyebrow">Только для администратора</p>
-    <h1 style="font-size:clamp(36px,5vw,60px)">Обучение ассистента</h1>
+    <h1>Обучение ассистента</h1>
     <p class="lead">Корректировки — это указания ассистенту, как отвечать: что подчёркивать, от чего предостерегать, в каком виде давать рекомендации. Каждая активная корректировка сразу добавляется в системный промпт и действует на следующие запросы всех врачей. Правила безопасности стоят выше корректировок: если указание с ними расходится, система предупредит перед сохранением.</p>
   </div>
+</section>
+<main class="wrap">
 
   <div class="admin-grid">
     <section>
@@ -54,7 +56,7 @@
   </div>
 </main>
 
-<footer class="foot"><div class="wrap"><p>Изменения действуют сразу. Ранее сохранённые ответы в кэше после изменения правил не используются.</p></div></footer>
+<footer class="foot"><div class="wrap"><img class="foot-logo" src="/static/img/site/logo-light.png" alt="VERBA" width="150" height="43"><p>Изменения действуют сразу. Ранее сохранённые ответы в кэше после изменения правил не используются.</p></div></footer>
 <script src="/static/js/common.js"></script>
 <script src="/static/js/admin.js"></script>
 </body>
