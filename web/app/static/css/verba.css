@@ -591,3 +591,58 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .ex-row .ex:hover { border-color: var(--green); }
 @media (max-width: 1100px) { .ex-row { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .chat-shell { grid-template-columns: 1fr; } .chat { height: 80vh; position: static; } .log { padding: 20px; } .chat-note { display: none; } }
+
+/* =====================================================================
+   Шапка и адаптивность (финальные правила, перекрывают всё выше).
+   Десктоп: логотип и меню в одну строку, ничего не переносится.
+   До 1180 px меню прячется под кнопку-«бургер».
+   ===================================================================== */
+.top .wrap { max-width: 1440px; height: 80px; flex-wrap: nowrap; gap: 32px; padding-top: 0; padding-bottom: 0; }
+.brand { flex: none; min-width: 0; }
+.logo { flex: none; height: 44px; width: auto; }
+.brand-sub { white-space: nowrap; }
+.nav { flex-wrap: nowrap; gap: 26px; margin-left: auto; min-width: 0; }
+.nav a { white-space: nowrap; }
+.burger { display: none; }
+@media (max-width: 1599px) { .brand-sub { display: none; } }
+@media (max-width: 1440px) { .nav { gap: 20px; } .nav a { font-size: 13px; letter-spacing: 0.06em; } }
+
+@media (max-width: 1180px) {
+  .top .wrap { height: 68px; gap: 16px; }
+  .logo { height: 38px; }
+  .burger { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+  .burger span, .burger span::before, .burger span::after { display: block; width: 18px; height: 2px; border-radius: 1px; background: var(--ink); position: relative; transition: transform .2s, background .2s; }
+  .burger span::before, .burger span::after { content: ""; position: absolute; left: 0; }
+  .burger span::before { top: -6px; }
+  .burger span::after { top: 6px; }
+  .top.open .burger span { background: transparent; }
+  .top.open .burger span::before { transform: translateY(6px) rotate(45deg); }
+  .top.open .burger span::after { transform: translateY(-6px) rotate(-45deg); }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 0; margin: 0; padding: 8px 20px 16px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: var(--shadow-s); max-height: calc(100vh - 68px); overflow-y: auto; }
+  .top.open .nav { display: flex; }
+  .nav a { font-size: 14px; letter-spacing: 0.08em; padding: 14px 4px; border-bottom: 1px solid #f0ece5; }
+  .nav a:last-child { border-bottom: 0; }
+  .nav a[aria-current="page"] { border-bottom-color: #f0ece5; box-shadow: inset 3px 0 0 var(--green); padding-left: 14px; }
+}
+@media (max-width: 900px) { .top .wrap { padding-left: 20px; padding-right: 20px; } }
+@media (max-height: 500px) and (orientation: landscape) { .top .wrap { height: 60px; } .logo { height: 34px; } .nav { max-height: calc(100vh - 60px); } }
+
+/* поля и сетки не должны раздвигать страницу шире экрана */
+.toolbar .field { min-width: 0; max-width: 100%; }
+.sa-grid > *, .month-grid > *, .charts > * { min-width: 0; }
+@media (max-width: 640px) {
+  .toolbar .search, .toolbar select { flex: 1 1 100%; }
+  .rates-grid { grid-template-columns: 1fr; }
+  .login-row { grid-template-columns: 1fr; }
+  .top-list li { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 400px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .hero-in { padding-top: 72px; padding-bottom: 56px; }
+  h1 { hyphens: auto; -webkit-hyphens: auto; }
+  .hero-photo h1 { font-size: 30px; }
+}
+.rates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rates-grid label, .rates-grid .field, .login-row .field { min-width: 0; width: 100%; }
+@media (max-width: 900px) { .rates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .rates-grid { grid-template-columns: minmax(0, 1fr); } }
