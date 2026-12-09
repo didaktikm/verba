@@ -1,0 +1,7 @@
+apiVersion: v2
+name: verba
+description: VERBA для врачей — формуляр БАД и ассистент врача (FastAPI)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://verba.fdecraft.ru

@@ -1,0 +1,4 @@
+images:
+  web: ghcr.io/didaktikm/verba/web:dev
+ingress:
+  host: dev-verba.fdecraft.ru

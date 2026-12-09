@@ -1,0 +1,11 @@
+# Передать --set-string images.web=<repository>@sha256:<digest опубликованного образа>.
+# Без этого значение по умолчанию не пройдёт валидацию.
+requireDigest: true
+imagePullSecrets:
+  - ghcr-pull
+ingress:
+  enabled: true
+  host: verba.fdecraft.ru
+  tls:
+    enabled: true
+    secretName: verba-fdecraft-tls

@@ -1,4 +1,4 @@
-# web/ — VERBA для врачей (verba.fdcraft.ru)
+# web/ — VERBA для врачей (verba.fdecraft.ru)
 
 Отдельный контейнер с внутренним сайтом медицинского курорта VERBA:
 
@@ -52,32 +52,39 @@ make kb            # пересобрать data/kb.json из ../tools/products.
 OPENAI_API_KEY=... CACHE_PATH=/tmp/verba-cache.sqlite make run   # http://localhost:8080, вход verba/verba
 ```
 
-## Выкатка в K3S
+## Выкатка в K3S (Helm)
 
-Образ собирает GitHub Actions (`.github/workflows/web-image.yml`) в `ghcr.io/didaktikm/verba-web` при каждом пуше в `web/` или `tools/products.py`. Вручную: `make push`.
+Схема та же, что у fdecraft.ru (репозиторий FDE_forward-deployed-engineer):
 
-Один раз:
+- Чарт: `charts/verba` в корне репозитория. `values-prod.yaml` — https://verba.fdecraft.ru, namespace `verba`; `values-dev.yaml` — dev-verba.fdecraft.ru, namespace `dev-verba`. Схема значений `values.schema.json`, проверки `scripts/check-chart.sh`.
+- CI (`.github/workflows/ci.yml`): на каждый пуш пересобирает `web/data/kb.json` из `tools/products.py`, проверяет чарт, собирает образ, прогоняет smoke-тест (`scripts/smoke-container.sh`) и публикует проверенный образ в `ghcr.io/didaktikm/verba/web:<stage>-sha-<commit>`.
+- Deploy (`.github/workflows/deploy.yml`, запуск вручную, Run workflow на ветке main или dev): берёт образ по digest и делает `helm upgrade --install verba charts/verba --atomic`. Нужен секрет окружения GitHub `KUBE_CONFIG_B64` (kubeconfig с namespace `verba` или `dev-verba`, base64) в environment `production` / `development`.
+
+Чарт **не создаёт секреты**. Один раз в namespace заранее:
 
 ```bash
-kubectl apply -f deploy/k8s/00-namespace.yaml
-# доступ к приватному ghcr (токен GitHub с правом read:packages)
+kubectl create namespace verba
+# pull из приватного ghcr (токен GitHub с read:packages)
 kubectl -n verba create secret docker-registry ghcr-pull \
   --docker-server=ghcr.io --docker-username=didaktikm --docker-password=<GITHUB_TOKEN>
-# ключ API и учётки (см. deploy/secret.example.yaml)
+# ключ модели и учётки
 kubectl -n verba create secret generic verba-web \
   --from-literal=OPENAI_API_KEY="<ключ>" \
   --from-literal=ACCESS_USERS='verba:verba' \
   --from-literal=SESSION_SECRET="$(openssl rand -hex 32)"
+# TLS-сертификат для verba.fdecraft.ru — Secret verba-fdecraft-tls (kubernetes.io/tls)
 ```
 
-Дальше:
+Ручная выкатка с машины с доступом к кластеру:
 
 ```bash
-kubectl apply -f deploy/k8s/
-kubectl -n verba rollout restart deploy/verba-web
+helm upgrade --install verba charts/verba -n verba -f charts/verba/values-prod.yaml \
+  --set-string images.web=ghcr.io/didaktikm/verba/web@sha256:<digest> --atomic --wait
 ```
 
-DNS: A-запись `verba.fdcraft.ru` на внешний IP кластера. TLS выдаёт cert-manager (`ClusterIssuer letsencrypt-prod`); если у вас другой issuer или ingress-контроллер, поправьте `deploy/k8s/20-ingress.yaml`.
+Смена ключа модели: пересоздать Secret `verba-web` и `kubectl -n verba rollout restart deploy/web-verba`.
+
+Смена модели без пересборки: `--set llm.model=... --set llm.baseUrl=...` (для OpenAI ещё `llm.systemRole=developer`).
 
 ## Что дальше
 
