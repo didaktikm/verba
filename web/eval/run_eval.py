@@ -63,6 +63,12 @@ def main():
         print(f"{c['id']}: {dt} c, {len(text)} симв.{' ОШИБКА ' + err if err else ''}", flush=True)
         results.append({"id": c["id"], "seconds": dt, "error": err, "answer": text})
         (out / f"{c['id']}.md").write_text(f"# {c['title']}\n\n**Запрос:** {c['query']}\n\n---\n\n{text}\n", encoding="utf-8")
+    prev = out / "answers.json"
+    if a.only and prev.exists():
+        old = json.loads(prev.read_text(encoding="utf-8"))["results"]
+        ids = {r["id"] for r in results}
+        results = [r for r in old if r["id"] not in ids] + results
+        results.sort(key=lambda r: r["id"])
     meta = {"label": a.label, "url": a.url, "model": status.get("model"), "kb": status.get("kb_generated_at"), "prompt_version": status.get("prompt_version"),
             "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
