@@ -117,7 +117,7 @@
       <h3 style="margin:28px 0 10px">Источники</h3>
       <ul class="src">${src}${enr}</ul>
       <p class="src">Наименование в учётной системе: ${esc(p.name)}</p>
-      <p style="margin-top:24px"><a class="btn small ghost" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить ассистента об этом БАД</a></p>`;
+      <p style="margin-top:24px"><a class="btn small ghost" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить AI-ассистента об этом БАД</a></p>`;
     $("#sheet").showModal();
     history.replaceState(null, "", "#" + p.id);
   }
