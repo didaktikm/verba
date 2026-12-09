@@ -6,7 +6,8 @@
   // Цели заезда приходят строкой вида "Снижение веса (стандарт); Косметология".
   const goalsOf = (p) => String(p.goals || "")
     .split(";")
-    .map((g) => g.replace(/\(.*?\)/g, "").replace(/[«»]/g, "").trim())
+    .map((g) => g.replace(/\(.*?\)/g, "").replace(/[«»]/g, "").trim()
+      .replace("болевого синдрома ОДА", "болевого синдрома при патологии ОДА"))
     .filter((g) => g && !/^Витамин D указан/.test(g));
 
   let products = [], brands = {};
@@ -30,19 +31,41 @@
     return !p.composition || !p.dosage || !p.contraindications || (p.notes && p.notes.length);
   }
 
+  const initials = (b) => String(b || "").replace(/[^A-Za-zА-Яа-я ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+
+  function photo(p, cls) {
+    return p.image
+      ? `<img class="${cls}" src="${esc(p.image)}" alt="${esc(p.title || p.name)}" loading="lazy">`
+      : `<span class="${cls} noimg" aria-hidden="true">${esc(initials(p.brand))}</span>`;
+  }
+
   function card(p) {
     const ind = (p.indications || "").replace(/^-\s*/gm, "").replace(/\n/g, "; ");
+    const goals = goalsOf(p).slice(0, 2).map((g) => `<span class="mini">${esc(g)}</span>`).join("");
     return `<button class="card" data-id="${esc(p.id)}">
-      <span class="brandname">${esc(p.brand)}${hasGaps(p) ? ' <span class="gap-dot" title="Есть пробелы в данных">●</span>' : ""}</span>
-      <h3>${esc(p.title || p.name)}</h3>
-      <span class="ind">${esc(ind || "Показания не указаны в источниках")}</span>
-      <span class="row"><span>${esc(p.form)}</span><span>${esc(p.price)}</span></span>
+      <span class="pic">${photo(p, "pimg")}${hasGaps(p) ? '<span class="flag" title="Часть данных нужно сверить с упаковкой">сверить</span>' : ""}</span>
+      <span class="cbody">
+        <span class="brandname">${esc(p.brand)}</span>
+        <h3>${esc(p.title || p.name)}</h3>
+        ${goals ? `<span class="minis">${goals}</span>` : ""}
+        <span class="ind">${esc(ind || "Показания не указаны в источниках")}</span>
+        <span class="row"><span>${esc(p.form)}</span><span class="price">${esc(p.price)}</span></span>
+      </span>
     </button>`;
+  }
+
+  let goal = "";
+  function renderGoals() {
+    const counts = {};
+    products.forEach((p) => goalsOf(p).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
+    const gs = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, "ru"));
+    $("#goals").innerHTML = [`<button class="chip${goal ? "" : " on"}" data-g="">Все цели <span>${products.length}</span></button>`]
+      .concat(gs.map((g) => `<button class="chip${goal === g ? " on" : ""}" data-g="${esc(g)}">${esc(g)} <span>${counts[g]}</span></button>`)).join("");
   }
 
   function render() {
     const q = norm($("#q").value).trim();
-    const b = $("#brand").value, g = $("#goal").value;
+    const b = $("#brand").value, g = goal;
     const words = q.split(/\s+/).filter(Boolean);
     const list = products.filter((p) => {
       if (b && p.brand !== b) return false;
@@ -66,10 +89,29 @@
     const src = (p.sources || []).map((s) => `<li>${esc(s.title)}${s.detail ? " — " + esc(s.detail) : ""}</li>`).join("");
     const enr = (p.enriched || []).map((e) => `<li>${esc(e.fields)}: ${linkify(e.source)}</li>`).join("");
     const brandInfo = brands[p.brand] ? `<p class="src">${esc(brands[p.brand])}</p>` : "";
+    const goals = goalsOf(p).map((g) => `<span class="mini">${esc(g)}</span>`).join("");
+    const rich = (v) => {
+      const lines = String(v).split("\n");
+      let html = "", list = [];
+      const flush = () => { if (list.length) { html += "<ul>" + list.map((l) => `<li>${esc(l)}</li>`).join("") + "</ul>"; list = []; } };
+      lines.forEach((l) => { if (/^\s*-\s+/.test(l)) list.push(l.replace(/^\s*-\s+/, "")); else { flush(); if (l.trim()) html += `<p>${esc(l)}</p>`; } });
+      flush(); return html;
+    };
+    const block = (title, v) => `<div class="key"><p class="eyebrow">${title}</p><div class="${v ? "" : "empty"}">${v ? rich(v) : "нет данных в источниках"}</div></div>`;
     $("#detail").innerHTML = `
-      <p class="eyebrow">${esc(p.brand)}${p.not_bad ? " · не является БАД" : ""}</p>
-      <h2>${esc(p.title || p.name)}</h2>
-      ${brandInfo}
+      <div class="dtop">
+        <div class="dpic">${photo(p, "dimg")}${p.image_source ? `<p class="src">Фото: ${esc(p.image_source)}</p>` : ""}${p.image_note ? `<p class="src">${esc(p.image_note)}</p>` : ""}</div>
+        <div>
+          <p class="eyebrow">${esc(p.brand)}${p.not_bad ? " · не является БАД" : ""}</p>
+          <h2>${esc(p.title || p.name)}</h2>
+          ${goals ? `<p class="minis">${goals}</p>` : ""}
+          ${brandInfo}
+          ${block("Кому подходит", p.indications)}
+          ${block("Как принимать", p.dosage)}
+          ${block("С осторожностью", p.contraindications)}
+        </div>
+      </div>
+      <h3 style="margin:32px 0 10px">Все данные</h3>
       <dl class="kv">${rows}</dl>
       ${notes}
       <h3 style="margin:28px 0 10px">Источники</h3>
@@ -94,8 +136,7 @@
     products.sort((a, b) => (a.brand + a.title).localeCompare(b.brand + b.title, "ru"));
     const bs = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b, "ru"));
     $("#brand").innerHTML += bs.map((b) => `<option>${esc(b)}</option>`).join("");
-    const gs = [...new Set(products.flatMap(goalsOf))].sort((a, b) => a.localeCompare(b, "ru"));
-    $("#goal").innerHTML += gs.map((g) => `<option>${esc(g)}</option>`).join("");
+    renderGoals();
     if (d.generated_at) $("#gen").textContent = "Версия данных: " + new Date(d.generated_at).toLocaleDateString("ru-RU");
     render();
     const hash = location.hash.slice(1);
@@ -104,7 +145,10 @@
 
   $("#q").addEventListener("input", render);
   $("#brand").addEventListener("change", render);
-  $("#goal").addEventListener("change", render);
+  $("#goals").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    goal = c.dataset.g; renderGoals(); render();
+  });
   $("#grid").addEventListener("click", (e) => {
     const c = e.target.closest(".card"); if (!c) return;
     const p = products.find((x) => x.id === c.dataset.id); if (p) detail(p);

@@ -192,6 +192,17 @@ def assistant():
     return FileResponse(STATIC / "assistant.html")
 
 
+IMAGES = KB_PATH.parent / "images"
+
+
+@app.get("/images/{name}", dependencies=[Depends(require_api)])
+def product_image(name: str):
+    path = (IMAGES / name).resolve()
+    if path.parent != IMAGES.resolve() or not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+
+
 @app.get("/api/products", dependencies=[Depends(require_api)])
 def products():
     return JSONResponse(KB, headers={"Cache-Control": "no-store"})
