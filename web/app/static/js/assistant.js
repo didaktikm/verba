@@ -113,6 +113,15 @@
     f.addEventListener("submit", (e) => { e.preventDefault(); if (ta.value.trim()) send(false); });
   }
 
+  // Текст запроса из карточки формуляра: один и тот же для БАД, поэтому ответ берётся из кэша.
+  function aboutQuery(title, sku) {
+    const name = title ? `«${title}» (артикул ${sku})` : `с артикулом ${sku}`;
+    return `Подробно опиши БАД ${name} по данным формуляра: состав и форма выпуска, ` +
+      `для каких целей и кому подходит, режим приёма и дозировка, противопоказания и ограничения, ` +
+      `с какими препаратами и состояниями нужна осторожность, с чем сочетается из формуляра и чем можно заменить. ` +
+      `Если каких-то данных в формуляре нет, прямо так и напиши.`;
+  }
+
   // ---------- запрос ----------
   async function ask(text, refresh = false) {
     if (busy || (!refresh && !text.trim())) return;
@@ -225,6 +234,18 @@
     send.disabled = !enabled;
     if (!enabled) $("#empty").textContent = "Ассистент ещё не подключён: на сервере не задан ключ API. Формуляр уже доступен.";
     const about = new URLSearchParams(location.search).get("about");
-    if (about) input.value = `Расскажи про БАД с артикулом ${about}: кому он подходит по формуляру, режим приёма, противопоказания и с какими препаратами нужна осторожность.`;
+    if (about) {
+      // Убираем параметр, чтобы обновление страницы не отправляло запрос повторно.
+      window.history.replaceState(null, "", location.pathname);
+      let title = "";
+      try {
+        const kb = await fetch("/api/products").then((r) => r.json());
+        const p = (kb.products || []).find((x) => String(x.sku) === about || String(x.id) === about);
+        if (p) title = p.title || p.name || "";
+      } catch (e) { /* без названия спросим по артикулу */ }
+      const q = aboutQuery(title, about);
+      log.closest("section, .chat, main")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (enabled) ask(q); else input.value = q;
+    }
   })();
 })();
