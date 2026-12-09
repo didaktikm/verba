@@ -4,7 +4,7 @@
   Любой OpenAI-совместимый провайдер (/chat/completions):
   OPENAI_API_KEY      ключ (без него ассистент выключен, формуляр работает)
   OPENAI_BASE_URL     по умолчанию https://agents.ai.atechlab.ru/v1
-  OPENAI_MODEL        по умолчанию jun-qwen-3.8 (для OpenAI: gpt-6.2-sol)
+  OPENAI_MODEL        по умолчанию jun/ext/gpt-6.2-sol
   OPENAI_REASONING    reasoning_effort (low|medium|high); пусто = не передавать
   OPENAI_SYSTEM_ROLE  system (по умолчанию) или developer (для моделей OpenAI)
   OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 4000
@@ -44,7 +44,7 @@ STATIC = ROOT / "static"
 KB_PATH = Path(os.getenv("KB_PATH", ROOT.parent / "data" / "kb.json"))
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "jun-qwen-3.8")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "jun/ext/gpt-6.2-sol")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://agents.ai.atechlab.ru/v1").rstrip("/")
 OPENAI_REASONING = os.getenv("OPENAI_REASONING", "").strip()
 SYSTEM_ROLE = os.getenv("OPENAI_SYSTEM_ROLE", "system")
