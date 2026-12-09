@@ -37,7 +37,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block
+from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block, load_safety
 from .sales import Sales
 from .store import Store
 
@@ -62,9 +62,10 @@ ADMINS = {a.strip().lower() for a in os.getenv("ACCESS_ADMINS", "verbaadmin").sp
 RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
-SYSTEM_PROMPT = build_system_prompt(KB["products"])
+SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
+SYSTEM_PROMPT = build_system_prompt(KB["products"], SAFETY)
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
-CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}"
+CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
 SALES = Sales(os.getenv("DB_PATH", "/data/verba.sqlite"), KB["products"], KB_PATH.parent / "therapists.json")
 if os.getenv("SALES_DEMO", "1") == "1" and not SALES.has_data():
