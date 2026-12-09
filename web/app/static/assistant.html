@@ -11,7 +11,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <a class="brand" href="/"><img class="logo" src="/static/img/site/logo-dark.png" alt="VERBA — медицинский курорт" width="186" height="53"><span class="brand-sub">Сервисы для врачей</span></a>
     <nav class="nav">
       <a href="/">О сервисе</a>
       <a href="/formulary">Формуляр БАД</a>
@@ -22,12 +22,14 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="page-head" style="padding-bottom:24px">
+<section class="page-hero" style="--bg:url(/static/img/site/clinic.jpg);--pos:center 55%">
+  <div class="wrap page-hero-in" style="padding-bottom:24px">
     <p class="eyebrow">Пилотная версия · <span id="model">модель не подключена</span></p>
-    <h1 style="font-size:clamp(36px,5vw,60px)">Ассистент врача</h1>
+    <h1>Ассистент врача</h1>
     <p class="lead">Опишите задачи и состояние пациента: возраст, пол, диагнозы и их стадии, принимаемые препараты, цель заезда. Ассистент подберёт варианты из формуляра VERBA и подготовит черновик рекомендаций. Это поддержка решения, а не назначение: всё проверяет и утверждает врач.</p>
   </div>
+</section>
+<main class="wrap">
 
   <div class="chat-shell">
     <aside class="hist" aria-label="Ваши запросы">
@@ -66,6 +68,7 @@
 
 <footer class="foot">
   <div class="wrap">
+    <img class="foot-logo" src="/static/img/site/logo-light.png" alt="VERBA" width="150" height="43">
     <p>Ответы ИИ могут содержать ошибки. Решение о назначении принимает лечащий врач. БАД не является лекарственным средством и не заменяет назначенную терапию.</p>
   </div>
 </footer>

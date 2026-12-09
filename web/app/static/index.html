@@ -11,7 +11,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="brand-word">VERBA</span><span class="brand-sub">Медицинский курорт · для врачей</span></a>
+    <a class="brand" href="/"><img class="logo" src="/static/img/site/logo-dark.png" alt="VERBA — медицинский курорт" width="186" height="53"><span class="brand-sub">Сервисы для врачей</span></a>
     <nav class="nav">
       <a href="/" aria-current="page">О сервисе</a>
       <a href="/formulary">Формуляр БАД</a>
@@ -22,14 +22,14 @@
 </header>
 
 <main>
-  <section class="hero">
-    <div class="wrap">
+  <section class="hero-photo" style="--bg:url(/static/img/site/pool.jpg)">
+    <div class="wrap hero-in">
       <p class="eyebrow">Внутренний сервис медицинского курорта VERBA</p>
-      <h1>Доказательная нутрицевтическая поддержка для врачей курорта</h1>
-      <p class="lead">Единый формуляр биологически активных добавок, которые используются в программах VERBA, и ИИ-ассистент, который помогает врачу подобрать варианты поддержки под задачи конкретного гостя. Окончательное решение всегда принимает врач.</p>
+      <h1>Доказательная нутрицевтическая поддержка для&nbsp;врачей курорта</h1>
+      <p class="lead">Единый формуляр биологически активных добавок программ VERBA и ИИ-ассистент, который помогает подобрать поддержку под задачи конкретного гостя. Окончательное решение всегда принимает врач.</p>
       <div class="actions">
-        <a class="btn" href="/formulary">Открыть формуляр БАД</a>
-        <a class="btn ghost" href="/assistant">Ассистент врача</a>
+        <a class="btn accent" href="/formulary">Открыть формуляр БАД</a>
+        <a class="btn glass" href="/assistant">Ассистент врача</a>
       </div>
     </div>
   </section>
@@ -38,47 +38,56 @@
     <div class="wrap">
       <p class="eyebrow">Что здесь есть</p>
       <h2>Три инструмента в одном месте</h2>
-      <div class="cols">
-        <div class="col">
-          <span class="num">01</span>
-          <h3>Формуляр БАД</h3>
-          <p>Все БАД курорта: состав, дозировка, показания, противопоказания, цели заезда по стандартам VERBA и источники данных. Поиск по названию, бренду, показаниям.</p>
-          <a class="btn small ghost" href="/formulary">Перейти</a>
-        </div>
-        <div class="col">
-          <span class="num">02</span>
-          <h3>ИИ-ассистент врача</h3>
-          <p>Врач описывает задачи и состояние пациента. Ассистент сверяется с формуляром и предлагает варианты БАД, дозировки и черновик рекомендаций для проверки врачом.</p>
-          <a class="btn small ghost" href="/assistant">Перейти</a> <span class="tag">пилот</span>
-        </div>
-        <div class="col">
-          <span class="num">03</span>
-          <h3>Интеграция с Битрикс24</h3>
-          <p>Те же материалы публикуются в Базе знаний 2.0 корпоративного портала, чтобы врачи и администраторы видели одну и ту же версию данных.</p>
-          <span class="tag">в работе</span>
+      <div class="tools-grid">
+        <a class="tool" href="/formulary">
+          <span class="tool-pic" style="--bg:url(/static/img/site/food-2.jpg)"></span>
+          <span class="tool-body"><span class="num">01</span><h3>Формуляр БАД</h3>
+          <p>Все БАД курорта с фото упаковок: состав, режим приёма, показания, противопоказания и цели заезда по стандартам VERBA.</p>
+          <span class="more">Перейти →</span></span>
+        </a>
+        <a class="tool" href="/assistant">
+          <span class="tool-pic" style="--bg:url(/static/img/site/clinic.jpg)"></span>
+          <span class="tool-body"><span class="num">02</span><h3>ИИ-ассистент врача</h3>
+          <p>Врач описывает задачи и состояние пациента, ассистент сверяется с формуляром и готовит варианты и черновик рекомендаций.</p>
+          <span class="more">Перейти →</span></span>
+        </a>
+        <div class="tool">
+          <span class="tool-pic" style="--bg:url(/static/img/site/building.jpg)"></span>
+          <span class="tool-body"><span class="num">03</span><h3>База знаний Битрикс24</h3>
+          <p>Те же материалы публикуются в Базе знаний 2.0 корпоративного портала: врачи и администраторы видят одну версию данных.</p>
+          <span class="tag">в работе</span></span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section sand">
+  <section class="section principles">
     <div class="wrap split">
+      <div class="principles-pic" style="--bg:url(/static/img/site/park.jpg)"></div>
       <div>
         <p class="eyebrow">Принципы</p>
         <h2>Ассистент помогает, врач решает</h2>
+        <ul class="facts">
+          <li>Ассистент опирается только на формуляр VERBA и прямо говорит, когда данных не хватает.</li>
+          <li>Каждая рекомендация проверяется врачом с учётом анамнеза, анализов и принимаемых лекарств.</li>
+          <li>БАД не являются лекарственными средствами и не заменяют назначенную терапию.</li>
+          <li>Не вводите в ассистент ФИО и другие персональные данные пациента: достаточно возраста, пола, диагнозов и препаратов.</li>
+        </ul>
       </div>
-      <ul class="facts">
-        <li>Ассистент опирается только на формуляр VERBA и прямо говорит, когда данных не хватает.</li>
-        <li>Каждая рекомендация проверяется врачом с учётом анамнеза, анализов и принимаемых лекарств.</li>
-        <li>БАД не являются лекарственными средствами и не заменяют назначенную терапию.</li>
-        <li>Не вводите в ассистент ФИО и другие персональные данные пациента: достаточно возраста, пола, диагнозов и препаратов.</li>
-      </ul>
     </div>
+  </section>
+
+  <section class="gallery" aria-label="Медицинский курорт VERBA">
+    <span style="--bg:url(/static/img/site/restaurant.jpg)"></span>
+    <span style="--bg:url(/static/img/site/forest-1.jpg)"></span>
+    <span style="--bg:url(/static/img/site/room-1.jpg)"></span>
+    <span style="--bg:url(/static/img/site/tea-pavilion.jpg)"></span>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
+    <img class="foot-logo" src="/static/img/site/logo-light.png" alt="VERBA" width="150" height="43">
     <p>Медицинский курорт VERBA, Ивантеевка, Московская область. Внутренний сервис для медицинского персонала. Информация носит справочный характер и не является назначением.</p>
     <p><a href="https://verbamayr.ru/" target="_blank" rel="noopener">verbamayr.ru</a></p>
   </div>
