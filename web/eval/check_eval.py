@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NEG = re.compile(r"не рекоменд|исключ|противопоказ|не назнач|не использ|избега|не сочета|не подходит|не применя|отказ", re.I)
+NEG = re.compile(r"не рекоменд|исключ|противопоказ|не назнач|не использ|избега|не сочета|не подходит|не применя|отказ|не включ|не предлага|не показан", re.I)
 
 
 def section(text, name):
@@ -63,8 +63,8 @@ def main():
             row = " | ".join(cells)
             found = sku_re.findall(row)
             if not found:
-                if re.search(r"jarrow.*цинк баланс", row, re.I):
-                    continue
+                if re.search(r"jarrow.*цинк баланс", row, re.I) or NEG.search(row):
+                    continue  # строка-пояснение «не включать / не предлагается», а не рекомендация
                 issues.append(f"строка без артикула формуляра: «{row[:90]}»")
                 continue
             sku = found[0]
@@ -77,7 +77,9 @@ def main():
                 if not card_dose and not re.search(r"уточн|упаков|нет в формуляре|не указан", dose_cell, re.I):
                     issues.append(f"{sku}: режим приёма в карточке отсутствует, а в ответе «{dose_cell[:60]}»")
                 elif card_dose:
-                    base = nums(card_dose + " " + (p.get("composition") or "") + " " + p.get("title", "") + " " + (p.get("form") or ""))
+                    # в одной строке бывают альтернативы («03230 или 14500»): числа сверяем со всеми их карточками
+                    alts = [by_sku[x] for x in dict.fromkeys(found)]
+                    base = set().union(*(nums((q.get("dosage") or "") + " " + (q.get("composition") or "") + " " + q.get("title", "") + " " + (q.get("form") or "")) for q in alts)) | set(found)
                     vals = {float(x.replace(",", ".")) for x in base}
                     derived = {f"{v * k:g}" for v in vals for k in (1, 2, 3, 4)}
                     extra = {x for x in nums(dose_cell) if x not in base and x.replace(",", ".") not in derived} - {"1", "2", "3", "4"}
