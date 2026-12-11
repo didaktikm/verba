@@ -26,12 +26,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
-# имя=env-файл[@модель]: модель после @ заменяет OPENAI_MODEL из файла (один ключ RouterAI на несколько моделей).
-# gpt=.env.gpt и gigachat=.env.gigachat — вручную через MODELS.
-DEFAULT = ["deepseek=.env", "routerai=.env.routerai",
-           "haiku=.env.routerai@anthropic/claude-haiku-5.5",
+# имя=env-файл[@модель[|ПЕРЕМЕННАЯ=значение...]]: модель после @ заменяет OPENAI_MODEL из файла
+# (один ключ RouterAI на несколько моделей), после | — доп. переменные только для этого прогона.
+# Вручную через MODELS: deepseek=.env, gpt=.env.gpt, gigachat=.env.gigachat, sonnet=.env.routerai.
+DEFAULT = ["haiku=.env.routerai@anthropic/claude-haiku-5.5",
            "gemini-flash=.env.routerai@google/gemini-3-flash",
-           "qwen-flash=.env.routerai@qwen/qwen3.8-flash"]
+           "qwen-flash=.env.routerai@qwen/qwen3.8-flash",
+           "gpt-mini=.env.routerai@openai/gpt-5-mini|OPENAI_REASONING=low|OPENAI_MAX_TOKENS=8000",
+           "deepseek-pro=.env.routerai@deepseek/deepseek-v4-pro"]
 
 
 def run_logged(cmd, log, env=None):
@@ -99,8 +101,10 @@ def main():
             print("  " + r["note"])
             continue
         env = clean_env()
+        model_override, *extra_vars = model_override.split("|") if model_override else ("",)
         code, tail = run_logged(["bash", "-c", 'set -a; . "./$1"; set +a; if [ -n "$3" ]; then export OPENAI_MODEL="$3"; fi; '
-                                 'exec python3 eval/bench_llm.py --label "$2"', "_", envfile, label, model_override], log, env)
+                                 'shift 3; for kv in "$@"; do export "$kv"; done; exec python3 eval/bench_llm.py --label "$_label"',
+                                 "_", envfile, label, model_override, *extra_vars], log, {**env, "_label": label})
         if code != 0 or not (d / "answers.json").exists():
             r.update(status="не запустился", note=" ".join(t for t in tail if t)[-300:])
             continue

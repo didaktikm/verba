@@ -23,7 +23,7 @@ push: image
 check-chart:   ## проверки Helm-чарта
 	bash ../scripts/check-chart.sh
 
-compare:       ## DeepSeek, Sonnet и бюджетные модели RouterAI по очереди + общая сводка; другие: make compare MODELS="deepseek=.env routerai=.env.routerai gpt=.env.gpt gigachat=.env.gigachat"
+compare:       ## бюджетные модели RouterAI по очереди + общая сводка (список в eval/compare.py); свои: make compare MODELS="deepseek=.env sonnet=.env.routerai"
 	python3 eval/compare.py $(MODELS)
 
 models:        ## список моделей по ключу: make models ENV=.env.gigachat
