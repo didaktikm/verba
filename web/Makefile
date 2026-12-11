@@ -23,8 +23,11 @@ push: image
 check-chart:   ## проверки Helm-чарта
 	bash ../scripts/check-chart.sh
 
+compare:       ## GPT, DeepSeek и GigaChat по очереди + общая сводка: make compare [MODELS="gpt=.env.gpt deepseek=.env gigachat=.env.gigachat"]
+	python3 eval/compare.py $(MODELS)
+
 models:        ## список моделей по ключу: make models ENV=.env.gigachat
 	@if [ -f $(or $(ENV),.env) ]; then set -a; . ./$(or $(ENV),.env); set +a; fi; \
 	python3 eval/bench_llm.py --label _ --list-models
 
-.PHONY: models kb run bench image push check-chart
+.PHONY: compare models kb run bench image push check-chart

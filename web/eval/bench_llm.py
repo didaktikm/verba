@@ -23,6 +23,7 @@ GigaChat (Сбер): вместо OPENAI_API_KEY задайте GIGACHAT_AUTH_KE
 Ключ берётся только из переменной окружения и никуда не пишется. Только стандартная библиотека Python.
 """
 import argparse
+import hashlib
 import json
 import os
 import ssl
@@ -242,7 +243,8 @@ def main():
         results = sorted([r for r in old.get("results", []) if r["id"] not in ids] + results, key=lambda r: r["id"])
         runs = sorted([r for r in old.get("runs", []) if r["id"] not in ids] + runs, key=lambda r: (r["id"], r["try"]))
     meta = {"label": a.label, "url": base, "model": model, "extra_body": extra, "kb": kb.get("generated_at"),
-            "prompt_version": PROMPT_VERSION, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
+            "prompt_version": PROMPT_VERSION,
+            "system_sha": hashlib.sha256(system.encode()).hexdigest()[:12], "max_tokens": max_tokens, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
     ok = [r for r in runs if not r["error"]]
