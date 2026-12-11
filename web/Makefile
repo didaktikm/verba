@@ -6,8 +6,13 @@ IMGS  ?= ../data/bad/images.json
 kb:            ## пересобрать data/kb.json из базы знаний
 	python3 tools/export_kb.py $(KB) data/kb.json $(IMGS)
 
-run:           ## локальный запуск (ассистент без ключа выключен)
-	ACCESS_USERS=verba:verba uvicorn app.main:app --reload --port 8080
+run:           ## локальный запуск (ассистент без ключа выключен); переменные берутся из .env, если он есть
+	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
+	ACCESS_USERS="$${ACCESS_USERS:-verba:verba}" uvicorn app.main:app --reload --port 8080
+
+bench:         ## замер скорости и автопроверка ответов модели напрямую: make bench LABEL=deepseek-flash
+	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
+	python3 eval/bench_llm.py --label $(or $(LABEL),bench) $(ARGS) && python3 eval/check_eval.py eval/results/$(or $(LABEL),bench)
 
 image:
 	docker build --platform linux/amd64 -t $(IMAGE):$(TAG) -t $(IMAGE):latest .
@@ -18,4 +23,4 @@ push: image
 check-chart:   ## проверки Helm-чарта
 	bash ../scripts/check-chart.sh
 
-.PHONY: kb run image push check-chart
+.PHONY: kb run bench image push check-chart
