@@ -8,6 +8,9 @@
   OPENAI_REASONING    reasoning_effort (low|medium|high); пусто = не передавать
   OPENAI_SYSTEM_ROLE  system (по умолчанию) или developer (для моделей OpenAI)
   OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 4000
+  OPENAI_EXTRA_BODY   JSON, добавляется в каждый запрос к модели, например
+                      {"thinking": {"type": "disabled"}} для DeepSeek
+  OPENAI_STREAM_USAGE 1 = просить расход токенов в потоке (stream_options.include_usage)
   CACHE_PATH          SQLite-кэш ответов, по умолчанию /data/cache.sqlite; пусто = без кэша
   CACHE_TTL_DAYS      срок жизни кэша, по умолчанию 30
   ACCESS_USERS        учётки через запятую, "логин:пароль,логин2:пароль2" (временная заглушка до SSO)
@@ -54,6 +57,10 @@ OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://agents.ai.atechlab.ru/v1
 OPENAI_REASONING = os.getenv("OPENAI_REASONING", "").strip()
 SYSTEM_ROLE = os.getenv("OPENAI_SYSTEM_ROLE", "system")
 MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
+EXTRA_BODY = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
+if not isinstance(EXTRA_BODY, dict):
+    raise SystemExit("OPENAI_EXTRA_BODY должен быть JSON-объектом")
+STREAM_USAGE = os.getenv("OPENAI_STREAM_USAGE", "0") == "1"
 USERS = dict((u.split(":", 1)[0].strip().lower(), u.split(":", 1)[1]) for u in os.getenv("ACCESS_USERS", "").split(",") if ":" in u)
 SESSION_SECRET = (os.getenv("SESSION_SECRET") or secrets.token_hex(32)).encode()
 SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
@@ -66,6 +73,8 @@ SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
 SYSTEM_PROMPT = build_system_prompt(KB["products"], SAFETY)
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
 CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}"
+if EXTRA_BODY or OPENAI_REASONING:  # режим модели (например, thinking у DeepSeek) — отдельный кэш
+    CACHE_SCOPE += f"|{OPENAI_REASONING}|{json.dumps(EXTRA_BODY, sort_keys=True)}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
 SALES = Sales(os.getenv("DB_PATH", "/data/verba.sqlite"), KB["products"], KB_PATH.parent / "therapists.json")
 if os.getenv("SALES_DEMO", "1") == "1" and not SALES.has_data():
@@ -316,6 +325,9 @@ async def chat(body: ChatIn, request: Request):
     }
     if OPENAI_REASONING:
         payload["reasoning_effort"] = OPENAI_REASONING
+    if STREAM_USAGE:
+        payload["stream_options"] = {"include_usage": True}
+    payload.update(EXTRA_BODY)
     headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
 
     client = httpx.AsyncClient(timeout=httpx.Timeout(240, connect=15))
@@ -419,7 +431,7 @@ async def safety_check(text: str) -> str:
                                  headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
                                  json={"model": OPENAI_MODEL, "max_tokens": 300,
                                        "messages": [{"role": SYSTEM_ROLE, "content": SAFETY_CHECK},
-                                                    {"role": "user", "content": text}]})
+                                                    {"role": "user", "content": text}], **EXTRA_BODY})
             r.raise_for_status()
             out = r.json()["choices"][0]["message"]["content"]
             m = re.search(r"\{.*\}", out, re.S)
