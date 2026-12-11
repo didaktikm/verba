@@ -26,12 +26,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
-DEFAULT = ["deepseek=.env", "routerai=.env.routerai"]  # gpt=.env.gpt и gigachat=.env.gigachat — вручную
+# имя=env-файл[@модель]: модель после @ заменяет OPENAI_MODEL из файла (один ключ RouterAI на несколько моделей).
+# gpt=.env.gpt и gigachat=.env.gigachat — вручную через MODELS.
+DEFAULT = ["deepseek=.env", "routerai=.env.routerai",
+           "haiku=.env.routerai@anthropic/claude-haiku-5.5",
+           "gemini-flash=.env.routerai@google/gemini-3-flash",
+           "qwen-flash=.env.routerai@qwen/qwen3.8-flash"]
 
 
 def run_logged(cmd, log, env=None):
     with open(log, "a", encoding="utf-8") as f:
-        f.write("$ " + " ".join(cmd[-3:]) + "\n")
+        f.write("$ " + " ".join(cmd[-4:]) + "\n")
         p = subprocess.Popen(cmd, cwd=WEB, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         tail = []
         for line in p.stdout:
@@ -81,6 +86,7 @@ def main():
     rows = []
     for spec in specs:
         name, _, envfile = spec.partition("=")
+        envfile, _, model_override = envfile.partition("@")
         label = f"compare-{stamp}/{name}"
         d = HERE / "results" / label
         d.mkdir(parents=True, exist_ok=True)
@@ -93,8 +99,8 @@ def main():
             print("  " + r["note"])
             continue
         env = clean_env()
-        code, tail = run_logged(["bash", "-c", 'set -a; . "./$1"; set +a; exec python3 eval/bench_llm.py --label "$2"',
-                                 "_", envfile, label], log, env)
+        code, tail = run_logged(["bash", "-c", 'set -a; . "./$1"; set +a; if [ -n "$3" ]; then export OPENAI_MODEL="$3"; fi; '
+                                 'exec python3 eval/bench_llm.py --label "$2"', "_", envfile, label, model_override], log, env)
         if code != 0 or not (d / "answers.json").exists():
             r.update(status="не запустился", note=" ".join(t for t in tail if t)[-300:])
             continue
