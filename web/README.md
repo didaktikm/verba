@@ -35,6 +35,8 @@
 | `OPENAI_SYSTEM_ROLE` | `system` | `developer` для моделей OpenAI |
 | `OPENAI_REASONING` | — | `low` / `medium` / `high`, если модель поддерживает |
 | `OPENAI_MAX_TOKENS` | `4000` | лимит длины ответа |
+| `OPENAI_EXTRA_BODY` | — | JSON, добавляется в каждый запрос к модели; для DeepSeek `{"thinking": {"type": "disabled"}}` |
+| `OPENAI_STREAM_USAGE` | `0` | `1` = просить расход токенов в потоке (`stream_options.include_usage`), он пишется в лог |
 | `CACHE_PATH` | `/data/cache.sqlite` | кэш ответов; пусто = выключен |
 | `CACHE_TTL_DAYS` | `30` | срок хранения кэша |
 | `DB_PATH` | `/data/verba.sqlite` | история диалогов и корректировки |
@@ -59,14 +61,38 @@
 
 Каждый диалог сохраняется в SQLite (`/data/verba.sqlite`, том PVC) под логином врача; другие учётки его не видят. Это медицинские данные: ФИО и другие персональные данные пациентов вводить нельзя (предупреждение есть на странице). Сейчас все врачи работают под общей учёткой `verba` и видят общую историю — персональные учётки решат это. Это заглушка: дальше заменить на персональные учётки или вход через Битрикс24 (OAuth).
 
-## Локально
+## Локально (Mac/Linux), в том числе с DeepSeek
+
+Нужен Python 3.12+ (в образе 3.13). Docker не нужен.
 
 ```bash
-cd web
+git clone https://github.com/didaktikm/verba && cd verba/web
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make kb            # пересобрать data/kb.json из ../tools/products.py
-OPENAI_API_KEY=... CACHE_PATH=/tmp/verba-cache.sqlite make run   # http://localhost:8080, вход verba/verba
+cp .env.example .env      # профиль DeepSeek; впишите OPENAI_API_KEY в .env (файл в .gitignore)
+make run                  # http://localhost:8080, вход verba/verba (врач) или verbaadmin/verba2026 (админ)
 ```
+
+`make run` читает `.env`. Без ключа работает каталог, ассистент выключен. `data/kb.json` уже в репозитории; `make kb` нужен, только если менялся `tools/products.py`.
+
+DeepSeek — OpenAI-совместимый API: `OPENAI_BASE_URL=https://api.deepseek.com`, модель `deepseek-flash` (дёшево и быстро) или `deepseek-v4-pro`. У обеих по умолчанию включён режим рассуждений (thinking): он сильно увеличивает время до первого слова и тратит лимит `OPENAI_MAX_TOKENS`. В `.env.example` он выключен через `OPENAI_EXTRA_BODY`; чтобы сравнить, поставьте `{"thinking": {"type": "enabled"}}` и `OPENAI_MAX_TOKENS=16000`. Кэш ответов разделён по модели и этим параметрам. Вернуться на прежнюю модель — убрать строки DeepSeek из `.env`.
+
+### Замер скорости и проверка галлюцинаций
+
+```bash
+make bench LABEL=deepseek-flash                       # 20 случаев из eval/cases.json, напрямую в API
+make bench LABEL=deepseek-flash-x3 ARGS="--repeat 3"  # каждый случай 3 раза, для разброса скорости
+make bench LABEL=smoke ARGS="--only 01-metsyndrome"   # быстрый прогон одного случая
+```
+
+`eval/bench_llm.py` шлёт тот же системный промпт, что и сайт (правила + каталог), и пишет в `eval/results/<label>/`:
+- `speed.md` — полное время, время до первого токена (TTFT), токены/с, токены входа и сколько взято из кэша провайдера, обрывы по лимиту;
+- `<случай>.md` и `answers.json` — ответы;
+- `report.md` — автопроверка `eval/check_eval.py`. Это и есть проверка галлюцинаций по каталогу: артикулы, которых нет в каталоге, строки таблицы без артикула, дозировки с числами не из карточки, рекомендованные запрещённые для случая позиции, пропущенные обязательные предупреждения.
+
+Эталон для сравнения — прогоны прежней модели `jun/ext/gpt-6.2-sol` в `eval/results/before` и `after-v4` (там же их `report.md`). Автопроверка не заменяет врачебный разбор: медицинскую правильность рассуждений она не оценивает.
+
+Замер через сайт целиком (с кэшем, стримингом и FastAPI): `VERBA_URL=http://localhost:8080 VERBA_LOGIN=verbaadmin VERBA_PASSWORD=verba2026 python3 eval/run_eval.py --label site-deepseek`, затем `check_eval.py`.
 
 ## Выкатка в K3S (Helm)
 
