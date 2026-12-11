@@ -29,8 +29,8 @@ WEB = HERE.parent
 # имя=env-файл[@модель[|ПЕРЕМЕННАЯ=значение...]]: модель после @ заменяет OPENAI_MODEL из файла
 # (один ключ RouterAI на несколько моделей), после | — доп. переменные только для этого прогона.
 # Вручную через MODELS: deepseek=.env, gpt=.env.gpt, gigachat=.env.gigachat, sonnet=.env.routerai.
-DEFAULT = ["haiku=.env.routerai@anthropic/claude-haiku-5.5",
-           "gemini-flash=.env.routerai@google/gemini-3-flash",
+DEFAULT = ["haiku=.env.routerai@anthropic/claude-haiku-5.5|OPENAI_MAX_TOKENS=8000",
+           "gemini-flash=.env.routerai@google/gemini-3-flash|OPENAI_MAX_TOKENS=8000",
            "qwen-flash=.env.routerai@qwen/qwen3.8-flash",
            "gpt-mini=.env.routerai@openai/gpt-5-mini|OPENAI_REASONING=low|OPENAI_MAX_TOKENS=8000",
            "deepseek-pro=.env.routerai@deepseek/deepseek-v4-pro"]
