@@ -132,6 +132,14 @@ def stream_chat(base_url, key, payload, timeout):
             "ttft": first_content, "first_token": first_any, "total": total}
 
 
+def list_models(base, key):
+    req = urllib.request.Request(base.rstrip("/") + "/models",
+                                 headers={"Authorization": f"Bearer {key() if callable(key) else key}"})
+    with urllib.request.urlopen(req, timeout=60, context=ssl_context()) as r:
+        for m in json.loads(r.read()).get("data", []):
+            print("  " + str(m.get("id")))
+
+
 def pct(xs, q):
     xs = sorted(xs)
     if not xs:
@@ -167,11 +175,7 @@ def main():
         base = os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com")
         model = os.getenv("OPENAI_MODEL", "deepseek-flash")
     if a.list_models:
-        req = urllib.request.Request(base.rstrip("/") + "/models",
-                                     headers={"Authorization": f"Bearer {key() if callable(key) else key}"})
-        with urllib.request.urlopen(req, timeout=60, context=ssl_context()) as r:
-            for m in json.loads(r.read()).get("data", []):
-                print(m.get("id"))
+        list_models(base, key)
         return
     role = os.getenv("OPENAI_SYSTEM_ROLE", "system")
     max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
@@ -205,6 +209,10 @@ def main():
                 m = stream_chat(base, key, payload, a.timeout)
             except urllib.error.HTTPError as e:
                 err = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+                if e.code == 404 and "model" in err.lower():  # неверное имя модели: дальше гнать бессмысленно
+                    print(f"{err}\nМодели «{model}» нет по этому ключу на {base}. Доступные:", flush=True)
+                    list_models(base, key)
+                    sys.exit("Впишите одно из имён выше в GIGACHAT_MODEL (или OPENAI_MODEL) и запустите снова.")
                 m = {"answer": "", "usage": None, "finish": None, "ttft": None, "first_token": None, "total": 0, "reasoning_chars": 0}
             except Exception as e:  # noqa: BLE001
                 err = f"{type(e).__name__}: {e}"
