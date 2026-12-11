@@ -154,6 +154,12 @@ def main():
         results.append({"id": c["id"], "seconds": round(m["total"], 1), "error": err, "answer": m["answer"]})
         (out / f"{c['id']}.md").write_text(f"# {c['title']}\n\n**Запрос:** {c['query']}\n\n---\n\n{m['answer']}\n", encoding="utf-8")
 
+    prev = out / "answers.json"
+    if a.only and prev.exists():  # дозапуск части случаев: остальные ответы и замеры берём из прошлого прогона
+        old = json.loads(prev.read_text(encoding="utf-8"))
+        ids = {r["id"] for r in results}
+        results = sorted([r for r in old.get("results", []) if r["id"] not in ids] + results, key=lambda r: r["id"])
+        runs = sorted([r for r in old.get("runs", []) if r["id"] not in ids] + runs, key=lambda r: (r["id"], r["try"]))
     meta = {"label": a.label, "url": base, "model": model, "extra_body": extra, "kb": kb.get("generated_at"),
             "prompt_version": PROMPT_VERSION, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
