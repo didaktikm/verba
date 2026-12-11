@@ -1,3 +1,6 @@
 data/images/
 .env
 .venv/
+.env.*
+!.env.*.example
+!.env.example
