@@ -2,7 +2,7 @@
 """Сравнение нескольких моделей на одном наборе случаев: прогоны по очереди и общая сводка.
 
     cd web
-    python3 eval/compare.py                       # gpt=.env.gpt deepseek=.env gigachat=.env.gigachat routerai=.env.routerai
+    python3 eval/compare.py                       # deepseek=.env routerai=.env.routerai
     python3 eval/compare.py deepseek=.env gigachat=.env.gigachat     # свой набор
     make compare
 
@@ -26,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
-DEFAULT = ["gpt=.env.gpt", "deepseek=.env", "gigachat=.env.gigachat", "routerai=.env.routerai"]
+DEFAULT = ["deepseek=.env", "routerai=.env.routerai"]  # gpt=.env.gpt и gigachat=.env.gigachat — вручную
 
 
 def run_logged(cmd, log, env=None):
