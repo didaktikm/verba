@@ -12,6 +12,11 @@
 
 или одной командой: make bench LABEL=deepseek-flash
 
+GigaChat (Сбер): вместо OPENAI_API_KEY задайте GIGACHAT_AUTH_KEY (ключ авторизации из личного кабинета).
+Скрипт сам получает токен доступа через OAuth (живёт 30 минут, обновляется на ходу), шлёт запросы
+в GIGACHAT_BASE_URL (по умолчанию https://gigachat.devices.sberbank.ru/api/v1) и доверяет сертификату
+Минцифры из GIGACHAT_CA_BUNDLE. Список доступных моделей: python3 eval/bench_llm.py --list-models
+
 Метрики на каждый случай: время до первого токена ответа (TTFT), до первого токена вообще
 (включая рассуждения thinking-моделей), полное время, токены ответа и рассуждений из usage,
 скорость генерации (токены / время после первого токена). Итог — speed.md рядом с ответами.
@@ -20,11 +25,14 @@
 import argparse
 import json
 import os
+import ssl
 import statistics
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,7 +41,56 @@ sys.path.insert(0, str(WEB))
 from app.prompt import PROMPT_VERSION, build_system_prompt, load_safety  # noqa: E402
 
 
+SSL_CTX = None  # для GigaChat: системные сертификаты + корневой сертификат Минцифры
+
+
+def ssl_context():
+    global SSL_CTX
+    if SSL_CTX is None:
+        SSL_CTX = ssl.create_default_context()
+        ca = os.getenv("GIGACHAT_CA_BUNDLE", "").strip()
+        if ca:
+            SSL_CTX.load_verify_locations(os.path.expanduser(ca))
+    return SSL_CTX
+
+
+class GigaChatAuth:
+    """Ключ авторизации -> токен доступа на 30 минут (OAuth Сбера). Ключ и токен никуда не пишутся."""
+
+    def __init__(self, auth_key, scope, url):
+        self.auth_key, self.scope, self.url = auth_key, scope, url
+        self.token, self.expires = None, 0.0
+
+    def __call__(self):
+        if self.token and time.time() < self.expires - 120:
+            return self.token
+        body = urllib.parse.urlencode({"scope": self.scope}).encode()
+        last = None
+        for scheme in ("Basic", "Bearer"):  # в разных версиях документации ключ передают с разной схемой
+            req = urllib.request.Request(self.url, data=body, headers={
+                "Authorization": f"{scheme} {self.auth_key}", "RqUID": str(uuid.uuid4()),
+                "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=30, context=ssl_context()) as r:
+                    d = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                last = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+                if e.code not in (400, 401):
+                    break
+        else:
+            sys.exit(f"GigaChat OAuth не выдал токен: {last}. Проверьте GIGACHAT_AUTH_KEY и GIGACHAT_SCOPE.")
+        if "access_token" not in d:
+            sys.exit(f"GigaChat OAuth не выдал токен: {last or d}")
+        self.token = d["access_token"]
+        exp = d.get("expires_at") or 0
+        self.expires = exp / 1000 if exp > 1e11 else (exp or time.time() + 1800)
+        return self.token
+
+
 def stream_chat(base_url, key, payload, timeout):
+    if callable(key):
+        key = key()
     req = urllib.request.Request(
         base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(payload).encode(),
@@ -42,7 +99,7 @@ def stream_chat(base_url, key, payload, timeout):
     t0 = time.perf_counter()
     first_any = first_content = None
     parts, reasoning, usage, finish = [], [], None, None
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as r:
         for raw in r:
             line = raw.decode("utf-8", "replace").strip()
             if not line.startswith("data:"):
@@ -94,13 +151,28 @@ def main():
     ap.add_argument("--only", nargs="*", help="id случаев")
     ap.add_argument("--repeat", type=int, default=1, help="сколько раз прогнать каждый случай (для разброса скорости)")
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--list-models", action="store_true", help="показать модели, доступные по ключу, и выйти")
     a = ap.parse_args()
 
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key:
-        sys.exit("Задайте OPENAI_API_KEY (например, в web/.env)")
-    base = os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com")
-    model = os.getenv("OPENAI_MODEL", "deepseek-flash")
+    giga_key = os.getenv("GIGACHAT_AUTH_KEY", "").strip()
+    if giga_key:
+        key = GigaChatAuth(giga_key, os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS").strip(),
+                           os.getenv("GIGACHAT_OAUTH_URL", "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"))
+        base = os.getenv("GIGACHAT_BASE_URL", "https://gigachat.devices.sberbank.ru/api/v1")
+        model = os.getenv("GIGACHAT_MODEL", "GigaChat-3-Ultra")
+    else:
+        key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not key:
+            sys.exit("Задайте OPENAI_API_KEY или GIGACHAT_AUTH_KEY (например, в web/.env)")
+        base = os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com")
+        model = os.getenv("OPENAI_MODEL", "deepseek-flash")
+    if a.list_models:
+        req = urllib.request.Request(base.rstrip("/") + "/models",
+                                     headers={"Authorization": f"Bearer {key() if callable(key) else key}"})
+        with urllib.request.urlopen(req, timeout=60, context=ssl_context()) as r:
+            for m in json.loads(r.read()).get("data", []):
+                print(m.get("id"))
+        return
     role = os.getenv("OPENAI_SYSTEM_ROLE", "system")
     max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
     extra = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
@@ -122,8 +194,9 @@ def main():
         last = None
         for i in range(a.repeat):
             payload = {"model": model, "stream": True, "max_tokens": max_tokens,
-                       "stream_options": {"include_usage": True},
                        "messages": [{"role": role, "content": system}, {"role": "user", "content": c["query"]}]}
+            if not giga_key:  # GigaChat сам присылает usage в последнем событии потока
+                payload["stream_options"] = {"include_usage": True}
             if reasoning:
                 payload["reasoning_effort"] = reasoning
             payload.update(extra)

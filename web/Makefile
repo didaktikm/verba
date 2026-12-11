@@ -10,8 +10,8 @@ run:           ## локальный запуск (ассистент без к�
 	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
 	ACCESS_USERS="$${ACCESS_USERS:-verba:verba}" uvicorn app.main:app --reload --port 8080
 
-bench:         ## замер скорости и автопроверка ответов модели напрямую: make bench LABEL=deepseek-flash
-	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
+bench:         ## замер скорости и автопроверка ответов модели напрямую: make bench LABEL=deepseek-flash [ENV=.env.gigachat]
+	@if [ -f $(or $(ENV),.env) ]; then set -a; . ./$(or $(ENV),.env); set +a; fi; \
 	python3 eval/bench_llm.py --label $(or $(LABEL),bench) $(ARGS) && python3 eval/check_eval.py eval/results/$(or $(LABEL),bench)
 
 image:
@@ -23,4 +23,8 @@ push: image
 check-chart:   ## проверки Helm-чарта
 	bash ../scripts/check-chart.sh
 
-.PHONY: kb run bench image push check-chart
+models:        ## список моделей по ключу: make models ENV=.env.gigachat
+	@if [ -f $(or $(ENV),.env) ]; then set -a; . ./$(or $(ENV),.env); set +a; fi; \
+	python3 eval/bench_llm.py --label _ --list-models
+
+.PHONY: models kb run bench image push check-chart
