@@ -45,7 +45,12 @@ def main():
     prods = kb["products"]
     by_sku = {p["sku"]: p for p in prods if p.get("sku")}
     sku_re = re.compile(r"(?<!\d)(" + "|".join(sorted((re.escape(s) for s in by_sku), key=len, reverse=True)) + r")(?!\d)")
-    cases = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text(encoding="utf-8"))}
+    # cases.json — текущий набор (v2, 30 случаев под ЦА Вербы); cases_v1.json — прежние 20, чтобы перепроверять старые прогоны
+    cases = {}
+    for name in ("cases_v1.json", "cases.json"):
+        f = HERE / name
+        if f.exists():
+            cases.update({c["id"]: c for c in json.loads(f.read_text(encoding="utf-8"))})
     data = json.loads((res_dir / "answers.json").read_text(encoding="utf-8"))
     lines = [f"# Автопроверка: {data['label']}", "", f"Модель: {data.get('model')} · промпт: {data.get('prompt_version')} · прогон: {data.get('run_at')}", ""]
     total = {"issues": 0, "cases": 0}
