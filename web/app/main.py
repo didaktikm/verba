@@ -45,7 +45,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .context import (INDEX_VERSION, base_prompt, build_index, full_base_prompt, build_prompt, load_exclusions, load_guides, merge_history, select,
+from .context import (INDEX_VERSION, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
                       trim_history)
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
@@ -77,7 +77,7 @@ RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
 SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
 INDEX = build_index(KB["products"], SAFETY, load_guides(KB_PATH.parent / "guides.json"),
-                    load_exclusions(KB_PATH.parent / "safety_notes.json"))
+                    load_rules(KB_PATH.parent / "safety_notes.json"))
 CONTEXT_SELECT = os.getenv("CONTEXT_SELECT", "0") == "1"
 HISTORY_MAX_CHARS = int(os.getenv("HISTORY_MAX_CHARS", "24000"))
 if os.getenv("RAG_ENABLED", "0") != "0":

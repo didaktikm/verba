@@ -33,7 +33,7 @@ from pathlib import Path
 from .prompt import CONTEXT_RULE, CONTEXT_RULE_FULL, FINAL_CHECK, SYSTEM_RULES, product_block
 
 # Меняйте при правке словарей и правил отбора: входит в ключ кэша ответов.
-INDEX_VERSION = "2026-12-13.2"
+INDEX_VERSION = "2026-12-13.3"
 
 
 def norm(s: str) -> str:
@@ -155,7 +155,7 @@ class Index:
     by_goal: dict[str, list[Chunk]] = field(default_factory=dict)
     names: list[tuple[Chunk, list[str]]] = field(default_factory=list)  # чанк -> основы слов названия
     catalog_list: str = ""                 # краткий перечень всех позиций
-    exclusions: list[tuple] = field(default_factory=list)  # (regex, skus, группа, причина) из safety_notes.json
+    rules: "SafetyRules" = None  # пункты с условиями и исключения из safety_notes.json
 
     def stats(self) -> dict:
         return {"cards": len(self.cards), "guides": len(self.guides), "brands": len(self.by_brand),
@@ -232,17 +232,40 @@ def catalog_line(p: dict) -> str:
     return line
 
 
-def load_exclusions(path) -> list[tuple]:
-    """Правила исключения из safety_notes.json: группа + exclude[{when, reason}] -> (regex, артикулы, группа, причина)."""
+@dataclass
+class SafetyRules:
+    """Пункты по безопасности с условиями и правила исключения из data/safety_notes.json."""
+    conditions: dict[str, tuple[str, re.Pattern]] = field(default_factory=dict)  # ключ -> (название, regex)
+    clauses: list[tuple[str, tuple, tuple, str]] = field(default_factory=list)   # (группа, артикулы, when, текст)
+    exclusions: list[tuple[tuple, tuple, str, str]] = field(default_factory=list)  # (when, артикулы, группа, причина)
+
+
+def load_rules(path) -> SafetyRules:
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return []
-    out = []
+        return SafetyRules()
+    rules = SafetyRules(conditions={k: (v["title"], re.compile(v["regex"])) for k, v in data.get("conditions", {}).items()})
     for g in data.get("groups", []):
+        skus = tuple(g.get("skus", []))
+        for c in g.get("clauses", []):
+            if c.get("when"):
+                rules.clauses.append((g["name"], skus, tuple(c["when"]), c["text"]))
         for ex in g.get("exclude", []):
-            out.append((re.compile(ex["when"]), tuple(g.get("skus", [])), g["name"], ex["reason"]))
-    return out
+            rules.exclusions.append((tuple(ex["when"]), skus, g["name"], ex["reason"]))
+    return rules
+
+
+# Есть ли в запросе хоть какие-то сведения о лекарствах. Если нет, модель получает все пункты с условиями:
+# врач не сказал, что пациент принимает, и предупреждения по всем лекарствам остаются.
+MED_INFO = re.compile(r"принима|получает|терапи|лекарств|препарат|на фоне|\d+\s?(?:мг|мкг|ед|ме)\b|не леч")
+
+
+def patient_conditions(idx: "Index", messages: list[dict]) -> tuple[set[str], bool]:
+    """Условия из справки по безопасности, которые есть в сообщениях врача, и есть ли сведения о лекарствах."""
+    text = norm("\n".join(m["content"] for m in messages if m["role"] == "user"))
+    found = {k for k, (_, rx) in idx.rules.conditions.items() if rx.search(text)}
+    return found, bool(found) or bool(MED_INFO.search(text))
 
 
 def exclusions_for(idx: "Index", messages: list[dict]) -> list[tuple[Chunk, str]]:
@@ -251,18 +274,44 @@ def exclusions_for(idx: "Index", messages: list[dict]) -> list[tuple[Chunk, str]
     Совпадение ищется по словам, отрицания («варфарин не принимает») не разбираются: лишнее исключение
     безопаснее пропущенного, а врач видит причину.
     """
-    text = norm("\n".join(m["content"] for m in messages if m["role"] == "user"))
+    found, _ = patient_conditions(idx, messages)
     out: dict[str, list[str]] = {}
-    for rx, skus, _group, reason in idx.exclusions:
-        if rx.search(text):
+    for when, skus, _group, reason in idx.rules.exclusions:
+        if found & set(when):
             for sku in skus:
                 if sku in idx.by_sku and reason not in out.setdefault(sku, []):
                     out[sku].append(reason)
     return [(c, "; ".join(out[c.sku])) for c in idx.cards if c.sku in out]
 
 
+def safety_block(idx: "Index", messages: list[dict], cards: list[Chunk]) -> str:
+    """Пункты справки по безопасности с условием — только те, что относятся к этому пациенту."""
+    found, med_info = patient_conditions(idx, messages)
+    skus = {c.sku for c in cards}
+    by_group: dict[str, list[str]] = {}
+    group_skus: dict[str, tuple] = {}
+    for group, gskus, when, text in idx.rules.clauses:
+        if not skus & set(gskus):
+            continue
+        if med_info and not found & set(when):
+            continue
+        by_group.setdefault(group, []).append(text)
+        group_skus[group] = tuple(s for s in gskus if s in skus)
+    if med_info:
+        titles = [idx.rules.conditions[k][0] for k in idx.rules.conditions if k in found]
+        head = ("\n\nБЕЗОПАСНОСТЬ ДЛЯ ЭТОГО ПАЦИЕНТА (справка по безопасности VERBA, только пункты по лекарствам и диагнозам из запроса"
+                + (": " + "; ".join(titles) if titles else "; таких условий в запросе не найдено") + "). "
+                "Других оговорок про лекарства и болезни, которых нет в запросе, не пиши.")
+    else:
+        head = ("\n\nБЕЗОПАСНОСТЬ ПО ЛЕКАРСТВАМ И ДИАГНОЗАМ (в запросе нет сведений о лекарствах пациента: ниже все пункты справки; "
+                "в «Уточнить у пациента» спроси о постоянных лекарствах и учти эти пункты в «Осторожно»).")
+    if not by_group:
+        return head if med_info and found else ""
+    return head + "\n" + "\n".join(f"- {g} ({', '.join(group_skus[g])}): " + " ".join(t) for g, t in by_group.items())
+
+
 def build_index(products: list[dict], safety: dict | None = None, guides: dict | None = None,
-                exclusions: list[tuple] | None = None) -> Index:
+                rules: SafetyRules | None = None) -> Index:
     cards = []
     for p in products:
         text = product_block(p, safety)
@@ -272,7 +321,7 @@ def build_index(products: list[dict], safety: dict | None = None, guides: dict |
         cards.append(Chunk(id=p.get("id") or p.get("sku") or p.get("title", ""), kind="card", title=p.get("title", ""),
                            text=f"{header}\n{text}", sku=p.get("sku", ""), brand=p.get("brand", ""), goals=goals,
                            section="Карточка"))
-    idx = Index(cards=cards, guides=parse_guides(guides), exclusions=exclusions or [])
+    idx = Index(cards=cards, guides=parse_guides(guides), rules=rules or SafetyRules())
     for c in cards:
         if c.sku:
             idx.by_sku[c.sku] = c
@@ -293,6 +342,7 @@ class Selection:
     reasons: dict[str, str]     # id карточки -> почему попала (для отладки и тестов)
     full: bool                  # весь каталог (ничего не нашли или спросили про весь ассортимент)
     excluded: list = field(default_factory=list)  # [(карточка, причина)] — противопоказано этому пациенту
+    messages: list = field(default_factory=list)  # диалог, по которому сделан отбор (для блока безопасности)
 
 
 SKU_RX = re.compile(r"\b\d{5,11}\b")
@@ -340,7 +390,8 @@ def select(idx: Index, messages: list[dict]) -> Selection:
     if not full:  # исключённые позиции должны быть в контексте, чтобы модель назвала их в «Не рекомендуется»
         have = {c.id for c in cards}
         cards = [c for c in idx.cards if c.id in have or any(c is e for e, _ in excluded)]
-    return Selection(cards=cards, guides=guides, goals=goals, reasons=reasons, full=full, excluded=excluded)
+    return Selection(cards=cards, guides=guides, goals=goals, reasons=reasons, full=full, excluded=excluded,
+                     messages=messages)
 
 
 
@@ -368,6 +419,7 @@ def build_prompt(idx: Index, sel: Selection, full_catalog: bool = False) -> str:
     if sel.guides:
         parts.append("\n\nРУКОВОДСТВА VERBA (разделы по целям запроса):\n\n" + "\n\n---\n\n".join(
             f"### {g.title} — {g.section}\n{g.text}" for g in sel.guides))
+    parts.append(safety_block(idx, sel.messages, idx.cards if full_catalog else sel.cards))
     if sel.excluded:
         parts.append("\n\nИСКЛЮЧЕНО ДЛЯ ЭТОГО ПАЦИЕНТА (вычислено по лекарствам и диагнозам из запроса врача по справке по безопасности). "
                      "Эти позиции НЕ ставь в таблицу вариантов и в черновик для пациента ни в каком виде; если позиция подходит по цели, "

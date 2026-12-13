@@ -14,7 +14,7 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WEB))
-from app.context import GOAL_TITLES, INDEX_VERSION, build_index, load_exclusions, load_guides  # noqa: E402
+from app.context import GOAL_TITLES, INDEX_VERSION, build_index, load_rules, load_guides  # noqa: E402
 from app.prompt import load_safety  # noqa: E402
 
 
@@ -22,7 +22,7 @@ def index_dict() -> dict:
     data = WEB / "data"
     kb = json.loads((data / "kb.json").read_text(encoding="utf-8"))
     idx = build_index(kb["products"], load_safety(data / "safety_notes.json"), load_guides(data / "guides.json"),
-                      load_exclusions(data / "safety_notes.json"))
+                      load_rules(data / "safety_notes.json"))
     chunk = lambda c: {"id": c.id, "kind": c.kind, "sku": c.sku, "brand": c.brand, "title": c.title,  # noqa: E731
                        "section": c.section, "goals": list(c.goals), "chars": len(c.text)}
     return {
@@ -31,7 +31,9 @@ def index_dict() -> dict:
         "goals": {k: {"title": GOAL_TITLES.get(k, k), "chunks": [c.id for c in v]} for k, v in sorted(idx.by_goal.items())},
         "brands": {b: [c.id for c in v] for b, v in sorted(idx.by_brand.items())},
         "sku": {s: c.id for s, c in sorted(idx.by_sku.items())},
-        "exclusions": [{"group": g, "when": rx.pattern, "skus": list(skus), "reason": r} for rx, skus, g, r in idx.exclusions],
+        "conditions": {k: t for k, (t, _) in idx.rules.conditions.items()},
+        "conditional_clauses": len(idx.rules.clauses),
+        "exclusions": [{"group": g, "when": list(w), "skus": list(skus), "reason": r} for w, skus, g, r in idx.rules.exclusions],
         "chunks": [chunk(c) for c in idx.cards + idx.guides],
     }
 

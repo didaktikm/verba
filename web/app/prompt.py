@@ -71,15 +71,24 @@ BOILERPLATE = re.compile(r"\s*Производитель указывает: п�
 
 
 def load_safety(path) -> dict[str, list[str]]:
-    """Артикул -> заметки по безопасности из data/safety_notes.json."""
+    """Артикул -> общие пункты по безопасности (без условия when) из data/safety_notes.json.
+
+    Пункты с условием (варфарин, левотироксин, ЖКБ…) сюда не входят: их подставляет app/context.py
+    отдельным блоком, только если условие есть у пациента. Так модель не пишет оговорки про лекарства,
+    которых у пациента нет.
+    """
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     out: dict[str, list[str]] = {}
     for g in data.get("groups", []):
-        for sku in g.get("skus", []):
-            out.setdefault(sku, []).append(f"{g['name']}: {g['note']}")
+        general = " ".join(c["text"] for c in g.get("clauses", []) if not c.get("when"))
+        if not general and g.get("note"):  # старый формат
+            general = g["note"]
+        if general:
+            for sku in g.get("skus", []):
+                out.setdefault(sku, []).append(f"{g['name']}: {general}")
     return out
 
 

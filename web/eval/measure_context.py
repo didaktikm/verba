@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.context import build_index, build_prompt, load_exclusions, load_guides, select  # noqa: E402
+from app.context import build_index, build_prompt, load_rules, load_guides, select  # noqa: E402
 from app.prompt import build_system_prompt, load_safety  # noqa: E402
 
 
@@ -31,7 +31,7 @@ def main():
 
     kb = json.loads((WEB / "data" / "kb.json").read_text(encoding="utf-8"))
     safety = load_safety(WEB / "data" / "safety_notes.json")
-    idx = build_index(kb["products"], safety, load_guides(WEB / "data" / "guides.json"), load_exclusions(WEB / "data" / "safety_notes.json"))
+    idx = build_index(kb["products"], safety, load_guides(WEB / "data" / "guides.json"), load_rules(WEB / "data" / "safety_notes.json"))
     cases = json.loads(Path(a.cases).read_text(encoding="utf-8"))
 
     toks = []

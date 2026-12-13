@@ -6,12 +6,12 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WEB))
 
-from app.context import build_index, build_prompt, full_base_prompt, load_exclusions, load_guides, merge_history, select, trim_history  # noqa: E402
+from app.context import build_index, build_prompt, full_base_prompt, load_rules, load_guides, merge_history, select, trim_history  # noqa: E402
 from app.prompt import load_safety  # noqa: E402
 
 KB = json.loads((WEB / "data" / "kb.json").read_text(encoding="utf-8"))
 SAFETY = load_safety(WEB / "data" / "safety_notes.json")
-IDX = build_index(KB["products"], SAFETY, load_guides(WEB / "data" / "guides.json"), load_exclusions(WEB / "data" / "safety_notes.json"))
+IDX = build_index(KB["products"], SAFETY, load_guides(WEB / "data" / "guides.json"), load_rules(WEB / "data" / "safety_notes.json"))
 CASES = json.loads((WEB / "eval" / "cases.json").read_text(encoding="utf-8"))
 
 
@@ -82,7 +82,8 @@ def test_warfarin_case_keeps_k2_with_warning():
     c = next(c for c in CASES if "warfarin" in c["id"])
     sel = select(IDX, [u(c["query"])])
     k2 = [x for x in sel.cards if x.sku in ("32327794094", "08304")]
-    assert k2 and all("Варфарин" in x.text for x in k2)
+    prompt = build_prompt(IDX, sel)
+    assert k2 and "Витамин K2 (" in prompt and "снижает МНО и эффект варфарина" in prompt
 
 
 def test_merge_history():
@@ -112,18 +113,18 @@ def test_full_catalog_mode_has_every_card_and_final_check():
     assert prompt.startswith(full_base_prompt(IDX))
     assert all(card.text in prompt for card in IDX.cards)
     assert "ПЕРЕД ОТВЕТОМ ПРОВЕРЬ" in prompt and "ПЕРЕЧЕНЬ ВСЕХ ПОЗИЦИЙ" not in prompt
-    iron = IDX.by_sku["32327794290"]
-    assert "тиамазол" in iron.text
+    assert "Тиреотоксикоз: не назначать" in prompt  # пункт про йод — по условию пациента
 
 
 def test_k2_complexes_and_chromium_warnings():
-    assert "Варфарин" in IDX.by_sku["08780"].text
-    assert "гликлазид" in IDX.by_sku["00234"].text
+    assert "K2" in IDX.by_sku["08780"].text  # общий пункт: состав
+    cases = {c["id"]: c["query"] for c in CASES}
+    assert "Инсулин и производные сульфонилмочевины: не назначать" in build_prompt(
+        IDX, select(IDX, [u(cases["m03-dm2-insulin-mayr"])]), full_catalog=True)
 
 
 def test_duo_gold_verified_without_k2_and_omega_warfarin_rule():
-    assert "витамина K в составе НЕТ" in IDX.by_sku["08781"].text
-    assert "в таблицу вариантов не включать" in IDX.by_sku["06532"].text
+    assert "витамина K в составе нет" in IDX.by_sku["08781"].text
 
 
 def test_index_json_is_up_to_date():
@@ -168,3 +169,18 @@ def test_ivf_and_tamoxifen_exclusions():
     assert {"04427", "32327793497"} <= excluded_skus(cases["c04-ivf-43"])
     assert {"08675", "32327793674"} <= excluded_skus(cases["w09-breast-cancer-tamoxifen"])
     assert "Остаток:" not in IDX.by_sku["08299"].text
+
+
+def test_conditional_clauses_only_for_this_patient():
+    cases = {c["id"]: c["query"] for c in CASES}
+    sleep = build_prompt(IDX, select(IDX, [u(cases["w03-mht-anxiety-sleep"])]), full_catalog=True)
+    # у пациентки нет варфарина, левотироксина и ФП — этих пунктов в промпте нет
+    for absent in ("Варфарин:", "Левотироксин: разносить", "Фибрилляция предсердий: высокие дозы"):
+        assert absent not in sleep
+    warf = build_prompt(IDX, select(IDX, [u(cases["m08-mech-valve-warfarin"])]), full_catalog=True)
+    assert "Варфарин: в таблицу вариантов не включать" in warf and "Левотироксин: разносить" not in warf
+
+
+def test_no_medication_info_gets_all_clauses():
+    p = build_prompt(IDX, select(IDX, [u("Подберите что-нибудь для суставов")]), full_catalog=True)
+    assert "в запросе нет сведений о лекарствах" in p and "Варфарин:" in p and "Левотироксин: разносить" in p
