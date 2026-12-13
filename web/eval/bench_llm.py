@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, full_base_prompt, load_guides, select  # noqa: E402
+from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, full_base_prompt, load_exclusions, load_guides, select  # noqa: E402
 from app.prompt import PROMPT_VERSION, load_safety  # noqa: E402
 
 
@@ -188,7 +188,8 @@ def main():
 
     kb_path = Path(os.getenv("KB_PATH", WEB / "data" / "kb.json"))
     kb = json.loads(kb_path.read_text(encoding="utf-8"))
-    idx = build_index(kb["products"], load_safety(kb_path.parent / "safety_notes.json"), load_guides(kb_path.parent / "guides.json"))
+    idx = build_index(kb["products"], load_safety(kb_path.parent / "safety_notes.json"), load_guides(kb_path.parent / "guides.json"),
+                      load_exclusions(kb_path.parent / "safety_notes.json"))
     full = not a.select and os.getenv("CONTEXT_SELECT", "0") != "1"  # как на сайте: по умолчанию полный каталог
     system = full_base_prompt(idx) if full else base_prompt(idx)  # неизменная часть, для отпечатка в answers.json
 

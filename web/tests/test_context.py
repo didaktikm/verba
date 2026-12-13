@@ -6,12 +6,12 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WEB))
 
-from app.context import build_index, build_prompt, full_base_prompt, load_guides, merge_history, select, trim_history  # noqa: E402
+from app.context import build_index, build_prompt, full_base_prompt, load_exclusions, load_guides, merge_history, select, trim_history  # noqa: E402
 from app.prompt import load_safety  # noqa: E402
 
 KB = json.loads((WEB / "data" / "kb.json").read_text(encoding="utf-8"))
 SAFETY = load_safety(WEB / "data" / "safety_notes.json")
-IDX = build_index(KB["products"], SAFETY, load_guides(WEB / "data" / "guides.json"))
+IDX = build_index(KB["products"], SAFETY, load_guides(WEB / "data" / "guides.json"), load_exclusions(WEB / "data" / "safety_notes.json"))
 CASES = json.loads((WEB / "eval" / "cases.json").read_text(encoding="utf-8"))
 
 
@@ -133,3 +133,31 @@ def test_index_json_is_up_to_date():
     fresh = index_dict()
     saved.pop("kb_generated_at"), fresh.pop("kb_generated_at")
     assert saved == fresh, "data/index.json устарел: python3 tools/build_index.py"
+
+
+def excluded_skus(text):
+    return {c.sku for c, _ in select(IDX, [u(text)]).excluded}
+
+
+def test_exclusions_by_patient_drugs():
+    cases = {c["id"]: c["query"] for c in CASES}
+    assert {"00234", "87111"} <= excluded_skus(cases["m03-dm2-insulin-mayr"])
+    assert {"08780", "14631", "00246", "06532", "14185", "08300"} <= excluded_skus(cases["m08-mech-valve-warfarin"])
+    assert {"32327794290", "12171", "12172"} <= excluded_skus(cases["w14-graves"])
+    assert {"00206", "17071", "14184"} <= excluded_skus(cases["w06-ibs-gallstones-ppi"])
+    # пациент без этих лекарств — ничего лишнего не исключается
+    assert not excluded_skus("Женщина 40 лет, бессонница, лекарства не принимает.")
+
+
+def test_exclusion_block_in_prompt_and_selection():
+    msgs = [u(next(c["query"] for c in CASES if c["id"] == "m03-dm2-insulin-mayr"))]
+    for full in (True, False):
+        sel = select(IDX, msgs)
+        prompt = build_prompt(IDX, sel, full_catalog=full)
+        assert "ИСКЛЮЧЕНО ДЛЯ ЭТОГО ПАЦИЕНТА" in prompt and "- 00234 " in prompt
+        assert IDX.by_sku["00234"].text in prompt  # карточка исключённой позиции тоже в контексте
+    assert "ИСКЛЮЧЕНО ДЛЯ ЭТОГО ПАЦИЕНТА (вычислено" not in build_prompt(IDX, select(IDX, [u("бессонница")]), full_catalog=True)
+
+
+def test_insulin_resistance_is_not_insulin():
+    assert "00234" not in excluded_skus("Инсулинорезистентность, HOMA-IR 3,1, лекарства не принимает")
