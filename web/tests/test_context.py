@@ -124,3 +124,12 @@ def test_k2_complexes_and_chromium_warnings():
 def test_duo_gold_verified_without_k2_and_omega_warfarin_rule():
     assert "витамина K в составе НЕТ" in IDX.by_sku["08781"].text
     assert "в таблицу вариантов не включать" in IDX.by_sku["06532"].text
+
+
+def test_index_json_is_up_to_date():
+    sys.path.insert(0, str(WEB / "tools"))
+    from build_index import index_dict
+    saved = json.loads((WEB / "data" / "index.json").read_text(encoding="utf-8"))
+    fresh = index_dict()
+    saved.pop("kb_generated_at"), fresh.pop("kb_generated_at")
+    assert saved == fresh, "data/index.json устарел: python3 tools/build_index.py"

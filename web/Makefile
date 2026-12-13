@@ -6,6 +6,7 @@ GUIDES ?= ../knowledge-base/bad/guides
 
 kb:            ## пересобрать data/kb.json из базы знаний
 	python3 tools/export_kb.py $(KB) data/kb.json $(IMGS) $(GUIDES)
+	python3 tools/build_index.py
 
 run:           ## локальный запуск (ассистент без ключа выключен); переменные берутся из .env, если он есть
 	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \

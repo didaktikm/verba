@@ -1,0 +1,1723 @@
+{
+ "index_version": "2026-12-13.1",
+ "kb_generated_at": "2026-12-09T17:07:41+00:00",
+ "goals": {
+  "antiox": {
+   "title": "Антиоксиданты, долголетие, чек-ап",
+   "chunks": [
+    "14186",
+    "14184",
+    "14340",
+    "08309",
+    "32327793674",
+    "12200",
+    "03230",
+    "14500",
+    "32327793496",
+    "32327793497",
+    "32327793510",
+    "32327794291",
+    "32327794293",
+    "32327794292",
+    "32327794295",
+    "32327794294",
+    "standartizaciya-po-celyam.md#Антиоксидантная поддержка"
+   ]
+  },
+  "cardio": {
+   "title": "Сердце, сосуды, липиды",
+   "chunks": [
+    "14185",
+    "04427",
+    "04020",
+    "08299",
+    "06532",
+    "08730",
+    "03230",
+    "14623",
+    "14500",
+    "10292",
+    "32327793496",
+    "32327794382",
+    "32327794292",
+    "32327794295"
+   ]
+  },
+  "energy": {
+   "title": "Энергия, усталость, дефициты",
+   "chunks": [
+    "04419",
+    "00245",
+    "32327793500",
+    "32327794093",
+    "12172",
+    "12171",
+    "14559",
+    "08781",
+    "08309",
+    "16021",
+    "06535",
+    "14618",
+    "03230",
+    "14631",
+    "3233684",
+    "14500",
+    "32327793508",
+    "32327794290",
+    "32327794292",
+    "standartizaciya-po-celyam.md#Повышение энергии"
+   ]
+  },
+  "gut": {
+   "title": "Пищеварение и детокс",
+   "chunks": [
+    "14184",
+    "11764",
+    "00206",
+    "05805",
+    "06012",
+    "08308",
+    "09172",
+    "08311",
+    "08312",
+    "17071",
+    "00215",
+    "00246",
+    "10293",
+    "00938",
+    "16095",
+    "07387",
+    "07386",
+    "13924",
+    "probiotiki-rekomendacii.md#Вступление",
+    "probiotiki-rekomendacii.md#Обозначения показаний (взрослые)",
+    "probiotiki-rekomendacii.md#Что важно для VERBA",
+    "standartizaciya-po-celyam.md#Нормализация пищеварения"
+   ]
+  },
+  "immune": {
+   "title": "Иммунитет",
+   "chunks": [
+    "14619",
+    "32327794093",
+    "14559",
+    "08309",
+    "08316",
+    "14618",
+    "10291",
+    "66",
+    "32327793497",
+    "32327793510",
+    "32327794294"
+   ]
+  },
+  "joints": {
+   "title": "Суставы, кости, боль (ОДА)",
+   "chunks": [
+    "14185",
+    "32327794093",
+    "32327794094",
+    "12173",
+    "08300",
+    "08302",
+    "14559",
+    "08304",
+    "08780",
+    "07387",
+    "05784",
+    "06532",
+    "14618",
+    "14631",
+    "standartizaciya-po-celyam.md#Болевой синдром при патологии ОДА"
+   ]
+  },
+  "men": {
+   "title": "Мужское здоровье",
+   "chunks": [
+    "14619",
+    "32327793949",
+    "08316",
+    "05965",
+    "10291",
+    "66",
+    "32327794294",
+    "standartizaciya-po-celyam.md#Мужское здоровье"
+   ]
+  },
+  "process": {
+   "title": "process",
+   "chunks": [
+    "algoritm-naznacheniya.md#Вступление",
+    "algoritm-naznacheniya.md#Шаги",
+    "algoritm-naznacheniya.md#Лист назначения"
+   ]
+  },
+  "skin": {
+   "title": "Кожа, волосы, косметология",
+   "chunks": [
+    "14619",
+    "08316",
+    "07387",
+    "05784",
+    "12200",
+    "06532",
+    "10291",
+    "66",
+    "32327794291",
+    "32327794294",
+    "standartizaciya-po-celyam.md#Косметология (VerbaSkin)"
+   ]
+  },
+  "sleep": {
+   "title": "Сон",
+   "chunks": [
+    "11765",
+    "04427",
+    "04020",
+    "02708",
+    "08299",
+    "08306",
+    "05785",
+    "14622",
+    "32327793499",
+    "32327794382",
+    "standartizaciya-po-celyam.md#Улучшение качества сна"
+   ]
+  },
+  "stress": {
+   "title": "Стресс и ментальное здоровье",
+   "chunks": [
+    "11765",
+    "04427",
+    "04020",
+    "00245",
+    "02708",
+    "32327793500",
+    "08299",
+    "12172",
+    "12171",
+    "08306",
+    "16021",
+    "05785",
+    "14622",
+    "32327793499",
+    "32327794382",
+    "32327794383",
+    "standartizaciya-po-celyam.md#Снижение уровня стресса"
+   ]
+  },
+  "thyroid": {
+   "title": "Щитовидная железа",
+   "chunks": [
+    "14619",
+    "12172",
+    "12171",
+    "08309",
+    "08316",
+    "06535",
+    "10291",
+    "66",
+    "32327793497",
+    "32327794290",
+    "32327794294"
+   ]
+  },
+  "weight": {
+   "title": "Снижение веса и метаболизм",
+   "chunks": [
+    "14185",
+    "14340",
+    "00234",
+    "32327794093",
+    "14559",
+    "87111",
+    "09181",
+    "06532",
+    "standartizaciya-po-celyam.md#Снижение веса"
+   ]
+  },
+  "women": {
+   "title": "Женское здоровье",
+   "chunks": [
+    "04427",
+    "08309",
+    "08675",
+    "32327793674",
+    "06535",
+    "3233684",
+    "32327793508",
+    "32327793495",
+    "32327793499",
+    "32327794290",
+    "standartizaciya-po-celyam.md#Женское здоровье"
+   ]
+  }
+ },
+ "brands": {
+  "Age Breaker": [
+   "09181"
+  ],
+  "Biogena": [
+   "08299",
+   "12172",
+   "12171",
+   "12173",
+   "08300",
+   "08302",
+   "14559",
+   "08781",
+   "08304",
+   "08306",
+   "87111",
+   "08308",
+   "08309",
+   "09172",
+   "08311",
+   "08312",
+   "08675",
+   "08316",
+   "08780",
+   "16021",
+   "17071"
+  ],
+  "Daigo": [
+   "00215",
+   "00246",
+   "10293",
+   "00938",
+   "16095"
+  ],
+  "Dr. OHHIRA": [
+   "07387",
+   "07386"
+  ],
+  "Fine Japan": [
+   "05784",
+   "05785",
+   "05965",
+   "32327793674"
+  ],
+  "Jarrow Formulas": [
+   "14631",
+   "3233684",
+   "14623",
+   "14622",
+   "14500",
+   "66"
+  ],
+  "KWC": [
+   "03230"
+  ],
+  "Liposomal Vitamins (LV)": [
+   "32327794290",
+   "32327794291",
+   "32327794293",
+   "32327794292",
+   "32327794295",
+   "32327794294"
+  ],
+  "Meda Pharma / Viatris": [
+   "10292"
+  ],
+  "NFO": [
+   "12200",
+   "06535",
+   "06532",
+   "14618",
+   "10291",
+   "08730"
+  ],
+  "NOW Foods": [
+   "04427",
+   "04020",
+   "00206",
+   "04419",
+   "00245",
+   "02708",
+   "05805",
+   "06012",
+   "00234",
+   "14619",
+   "32327793949",
+   "32327793500",
+   "32327794093",
+   "32327794094"
+  ],
+  "Nestlé Health Science": [
+   "13924"
+  ],
+  "Solgar": [
+   "32327793508",
+   "32327793495",
+   "32327793496",
+   "32327793497",
+   "32327793499",
+   "32327793510",
+   "32327794382",
+   "32327794383"
+  ],
+  "VERBAVITA": [
+   "14186",
+   "14184",
+   "14185",
+   "14340",
+   "11764",
+   "11765",
+   "11766"
+  ]
+ },
+ "sku": {
+  "00206": "00206",
+  "00215": "00215",
+  "00234": "00234",
+  "00245": "00245",
+  "00246": "00246",
+  "00938": "00938",
+  "02708": "02708",
+  "03230": "03230",
+  "04020": "04020",
+  "04419": "04419",
+  "04427": "04427",
+  "05784": "05784",
+  "05785": "05785",
+  "05805": "05805",
+  "05965": "05965",
+  "06012": "06012",
+  "06532": "06532",
+  "06535": "06535",
+  "07386": "07386",
+  "07387": "07387",
+  "08299": "08299",
+  "08300": "08300",
+  "08302": "08302",
+  "08304": "08304",
+  "08306": "08306",
+  "08308": "08308",
+  "08309": "08309",
+  "08311": "08311",
+  "08312": "08312",
+  "08316": "08316",
+  "08675": "08675",
+  "08730": "08730",
+  "08780": "08780",
+  "08781": "08781",
+  "09172": "09172",
+  "09181": "09181",
+  "10291": "10291",
+  "10292": "10292",
+  "10293": "10293",
+  "11764": "11764",
+  "11765": "11765",
+  "11766": "11766",
+  "12171": "12171",
+  "12172": "12172",
+  "12173": "12173",
+  "12200": "12200",
+  "13924": "13924",
+  "14184": "14184",
+  "14185": "14185",
+  "14186": "14186",
+  "14340": "14340",
+  "14500": "14500",
+  "14559": "14559",
+  "14618": "14618",
+  "14619": "14619",
+  "14622": "14622",
+  "14623": "14623",
+  "14631": "14631",
+  "16021": "16021",
+  "16095": "16095",
+  "17071": "17071",
+  "32327793495": "32327793495",
+  "32327793496": "32327793496",
+  "32327793497": "32327793497",
+  "32327793499": "32327793499",
+  "32327793500": "32327793500",
+  "32327793508": "32327793508",
+  "32327793510": "32327793510",
+  "32327793674": "32327793674",
+  "32327793949": "32327793949",
+  "32327794093": "32327794093",
+  "32327794094": "32327794094",
+  "32327794290": "32327794290",
+  "32327794291": "32327794291",
+  "32327794292": "32327794292",
+  "32327794293": "32327794293",
+  "32327794294": "32327794294",
+  "32327794295": "32327794295",
+  "32327794382": "32327794382",
+  "32327794383": "32327794383",
+  "3233684": "3233684",
+  "87111": "87111"
+ },
+ "chunks": [
+  {
+   "id": "14186",
+   "kind": "card",
+   "sku": "14186",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Липосомальный глутатион, №60",
+   "section": "Карточка",
+   "goals": [
+    "antiox"
+   ],
+   "chars": 1046
+  },
+  {
+   "id": "14184",
+   "kind": "card",
+   "sku": "14184",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Липосомальный куркумин «Детокс», №60",
+   "section": "Карточка",
+   "goals": [
+    "gut",
+    "antiox"
+   ],
+   "chars": 1118
+  },
+  {
+   "id": "14185",
+   "kind": "card",
+   "sku": "14185",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Омега-3 Концентрат, №60",
+   "section": "Карточка",
+   "goals": [
+    "weight",
+    "cardio",
+    "joints"
+   ],
+   "chars": 1615
+  },
+  {
+   "id": "14340",
+   "kind": "card",
+   "sku": "14340",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Липосомальная альфа-липоевая кислота с витамином С, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "weight",
+    "antiox"
+   ],
+   "chars": 986
+  },
+  {
+   "id": "11764",
+   "kind": "card",
+   "sku": "11764",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Microbiome complex, 30 стиков × 5 г",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1246
+  },
+  {
+   "id": "11765",
+   "kind": "card",
+   "sku": "11765",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Magnesium L-Threonate, 90 капс.",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress"
+   ],
+   "chars": 1400
+  },
+  {
+   "id": "11766",
+   "kind": "card",
+   "sku": "11766",
+   "brand": "VERBAVITA",
+   "title": "VERBAVITA Mineral complex, 30 стиков × 5 г",
+   "section": "Карточка",
+   "goals": [],
+   "chars": 727
+  },
+  {
+   "id": "04427",
+   "kind": "card",
+   "sku": "04427",
+   "brand": "NOW Foods",
+   "title": "NOW 5-HTP 200 мг с глицином, таурином и инозитолом, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress",
+    "cardio",
+    "women"
+   ],
+   "chars": 1608
+  },
+  {
+   "id": "04020",
+   "kind": "card",
+   "sku": "04020",
+   "brand": "NOW Foods",
+   "title": "NOW Магний (малат магния 1000 мг), 180 табл.",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress",
+    "cardio"
+   ],
+   "chars": 2022
+  },
+  {
+   "id": "00206",
+   "kind": "card",
+   "sku": "00206",
+   "brand": "NOW Foods",
+   "title": "NOW Артишок (экстракт листа) 450 мг, 90 капс.",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1365
+  },
+  {
+   "id": "04419",
+   "kind": "card",
+   "sku": "04419",
+   "brand": "NOW Foods",
+   "title": "NOW Витамин B12 1000 мкг, 100 табл. (пастилки)",
+   "section": "Карточка",
+   "goals": [
+    "energy"
+   ],
+   "chars": 1015
+  },
+  {
+   "id": "00245",
+   "kind": "card",
+   "sku": "00245",
+   "brand": "NOW Foods",
+   "title": "NOW B-50 комплекс, 100 табл.",
+   "section": "Карточка",
+   "goals": [
+    "stress",
+    "energy"
+   ],
+   "chars": 2159
+  },
+  {
+   "id": "02708",
+   "kind": "card",
+   "sku": "02708",
+   "brand": "NOW Foods",
+   "title": "NOW Глицин 1000 мг, 100 капс.",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress"
+   ],
+   "chars": 1163
+  },
+  {
+   "id": "05805",
+   "kind": "card",
+   "sku": "05805",
+   "brand": "NOW Foods",
+   "title": "NOW L-глютамин 1000 мг, 120 капс.",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 852
+  },
+  {
+   "id": "06012",
+   "kind": "card",
+   "sku": "06012",
+   "brand": "NOW Foods",
+   "title": "NOW Папайя (ферменты), 180 жевательных табл.",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1702
+  },
+  {
+   "id": "00234",
+   "kind": "card",
+   "sku": "00234",
+   "brand": "NOW Foods",
+   "title": "NOW Хром 200 мкг, 100 табл.",
+   "section": "Карточка",
+   "goals": [
+    "weight"
+   ],
+   "chars": 1723
+  },
+  {
+   "id": "14619",
+   "kind": "card",
+   "sku": "14619",
+   "brand": "NOW Foods",
+   "title": "NOW Цинк 50 мг, 120 капс.",
+   "section": "Карточка",
+   "goals": [
+    "skin",
+    "men",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 1413
+  },
+  {
+   "id": "32327793949",
+   "kind": "card",
+   "sku": "32327793949",
+   "brand": "NOW Foods",
+   "title": "NOW L-аргинин 1000 мг (двойная концентрация), 120 табл.",
+   "section": "Карточка",
+   "goals": [
+    "men"
+   ],
+   "chars": 1406
+  },
+  {
+   "id": "32327793500",
+   "kind": "card",
+   "sku": "32327793500",
+   "brand": "NOW Foods",
+   "title": "NOW Co-Enzyme B-Complex, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "stress",
+    "energy"
+   ],
+   "chars": 1725
+  },
+  {
+   "id": "32327794093",
+   "kind": "card",
+   "sku": "32327794093",
+   "brand": "NOW Foods",
+   "title": "NOW Витамин D3 5000 МЕ, 120 капс.",
+   "section": "Карточка",
+   "goals": [
+    "weight",
+    "energy",
+    "joints",
+    "immune"
+   ],
+   "chars": 1339
+  },
+  {
+   "id": "32327794094",
+   "kind": "card",
+   "sku": "32327794094",
+   "brand": "NOW Foods",
+   "title": "NOW Витамин K2 (MK-7) 100 мкг, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 1050
+  },
+  {
+   "id": "08299",
+   "kind": "card",
+   "sku": "08299",
+   "brand": "Biogena",
+   "title": "Biogena 7 Солей Магния®",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress",
+    "cardio"
+   ],
+   "chars": 1579
+  },
+  {
+   "id": "12172",
+   "kind": "card",
+   "sku": "12172",
+   "brand": "Biogena",
+   "title": "Biogena L-тирозин 400, №120",
+   "section": "Карточка",
+   "goals": [
+    "stress",
+    "energy",
+    "thyroid"
+   ],
+   "chars": 1157
+  },
+  {
+   "id": "12171",
+   "kind": "card",
+   "sku": "12171",
+   "brand": "Biogena",
+   "title": "Biogena L-тирозин 400, №60",
+   "section": "Карточка",
+   "goals": [
+    "stress",
+    "energy",
+    "thyroid"
+   ],
+   "chars": 1228
+  },
+  {
+   "id": "12173",
+   "kind": "card",
+   "sku": "12173",
+   "brand": "Biogena",
+   "title": "Biogena MSM-Формула (метилсульфонилметан)",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 779
+  },
+  {
+   "id": "08300",
+   "kind": "card",
+   "sku": "08300",
+   "brand": "Biogena",
+   "title": "Biogena Артро-Формула® 4 Голд",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 1821
+  },
+  {
+   "id": "08302",
+   "kind": "card",
+   "sku": "08302",
+   "brand": "Biogena",
+   "title": "Biogena Босвеллия 400",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 889
+  },
+  {
+   "id": "14559",
+   "kind": "card",
+   "sku": "14559",
+   "brand": "Biogena",
+   "title": "Biogena Витамин D3 1000, капли",
+   "section": "Карточка",
+   "goals": [
+    "weight",
+    "energy",
+    "joints",
+    "immune"
+   ],
+   "chars": 1245
+  },
+  {
+   "id": "08781",
+   "kind": "card",
+   "sku": "08781",
+   "brand": "Biogena",
+   "title": "Biogena Витамин D 2000 Дуо Голд",
+   "section": "Карточка",
+   "goals": [
+    "energy"
+   ],
+   "chars": 1409
+  },
+  {
+   "id": "08304",
+   "kind": "card",
+   "sku": "08304",
+   "brand": "Biogena",
+   "title": "Biogena Витамин K2 100",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 1246
+  },
+  {
+   "id": "08306",
+   "kind": "card",
+   "sku": "08306",
+   "brand": "Biogena",
+   "title": "Biogena Гамма-аминомасляная кислота 500 (GABA)",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress"
+   ],
+   "chars": 1337
+  },
+  {
+   "id": "87111",
+   "kind": "card",
+   "sku": "87111",
+   "brand": "Biogena",
+   "title": "Biogena ДиаФит®-Формула",
+   "section": "Карточка",
+   "goals": [
+    "weight"
+   ],
+   "chars": 1609
+  },
+  {
+   "id": "08308",
+   "kind": "card",
+   "sku": "08308",
+   "brand": "Biogena",
+   "title": "Biogena Долоцим® Форте Голд",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1810
+  },
+  {
+   "id": "08309",
+   "kind": "card",
+   "sku": "08309",
+   "brand": "Biogena",
+   "title": "Biogena Железо & Витамин C",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "antiox",
+    "women",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 1668
+  },
+  {
+   "id": "09172",
+   "kind": "card",
+   "sku": "09172",
+   "brand": "Biogena",
+   "title": "Biogena Клинокол®",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1748
+  },
+  {
+   "id": "08311",
+   "kind": "card",
+   "sku": "08311",
+   "brand": "Biogena",
+   "title": "Biogena Колонбаланс®",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1076
+  },
+  {
+   "id": "08312",
+   "kind": "card",
+   "sku": "08312",
+   "brand": "Biogena",
+   "title": "Biogena Конфицим®",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1510
+  },
+  {
+   "id": "08675",
+   "kind": "card",
+   "sku": "08675",
+   "brand": "Biogena",
+   "title": "Biogena Нутрифем Агнубаланс®",
+   "section": "Карточка",
+   "goals": [
+    "women"
+   ],
+   "chars": 1671
+  },
+  {
+   "id": "08316",
+   "kind": "card",
+   "sku": "08316",
+   "brand": "Biogena",
+   "title": "Biogena Три соли цинка® 9 мг",
+   "section": "Карточка",
+   "goals": [
+    "skin",
+    "men",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 1137
+  },
+  {
+   "id": "08780",
+   "kind": "card",
+   "sku": "08780",
+   "brand": "Biogena",
+   "title": "Biogena Остеокальбон Комплекс® Голд",
+   "section": "Карточка",
+   "goals": [
+    "joints"
+   ],
+   "chars": 1369
+  },
+  {
+   "id": "16021",
+   "kind": "card",
+   "sku": "16021",
+   "brand": "Biogena",
+   "title": "Biogena Формула «Аминокислоты»",
+   "section": "Карточка",
+   "goals": [
+    "stress",
+    "energy"
+   ],
+   "chars": 1223
+  },
+  {
+   "id": "17071",
+   "kind": "card",
+   "sku": "17071",
+   "brand": "Biogena",
+   "title": "Biogena Фитоформула «Печень/Поджелудочная»",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1302
+  },
+  {
+   "id": "00215",
+   "kind": "card",
+   "sku": "00215",
+   "brand": "Daigo",
+   "title": "Дайго (Daigo), метабиотик",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1260
+  },
+  {
+   "id": "00246",
+   "kind": "card",
+   "sku": "00246",
+   "brand": "Daigo",
+   "title": "Дайго Люкс (Daigo Lux), метабиотик",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1282
+  },
+  {
+   "id": "10293",
+   "kind": "card",
+   "sku": "10293",
+   "brand": "Daigo",
+   "title": "Дайго (Daigo), 30 саше × 10 мл",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1024
+  },
+  {
+   "id": "00938",
+   "kind": "card",
+   "sku": "00938",
+   "brand": "Daigo",
+   "title": "Daigo Dent, зубная паста",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 921
+  },
+  {
+   "id": "16095",
+   "kind": "card",
+   "sku": "16095",
+   "brand": "Daigo",
+   "title": "Тамоцу (Tamotsu, Daigo)",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1227
+  },
+  {
+   "id": "07387",
+   "kind": "card",
+   "sku": "07387",
+   "brand": "Dr. OHHIRA",
+   "title": "Dr. OHHIRA Коллаген питьевой OM-X® плюс, 10 флаконов × 20 мл",
+   "section": "Карточка",
+   "goals": [
+    "gut",
+    "joints",
+    "skin"
+   ],
+   "chars": 1237
+  },
+  {
+   "id": "07386",
+   "kind": "card",
+   "sku": "07386",
+   "brand": "Dr. OHHIRA",
+   "title": "Dr. OHHIRA Ферментированный растительный комплекс OM-X®, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1558
+  },
+  {
+   "id": "09181",
+   "kind": "card",
+   "sku": "09181",
+   "brand": "Age Breaker",
+   "title": "Эйдж Брейкер «Метаболизм» (Age Breaker Metabolism), 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "weight"
+   ],
+   "chars": 1016
+  },
+  {
+   "id": "05784",
+   "kind": "card",
+   "sku": "05784",
+   "brand": "Fine Japan",
+   "title": "Fine Japan Гиалурон и Коллаген-Плюс, №10",
+   "section": "Карточка",
+   "goals": [
+    "joints",
+    "skin"
+   ],
+   "chars": 1113
+  },
+  {
+   "id": "05785",
+   "kind": "card",
+   "sku": "05785",
+   "brand": "Fine Japan",
+   "title": "Fine Japan Глицин и теанин, №30",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress"
+   ],
+   "chars": 977
+  },
+  {
+   "id": "05965",
+   "kind": "card",
+   "sku": "05965",
+   "brand": "Fine Japan",
+   "title": "Fine Japan Экстракт пальмы Сереноа, №75",
+   "section": "Карточка",
+   "goals": [
+    "men"
+   ],
+   "chars": 1298
+  },
+  {
+   "id": "32327793674",
+   "kind": "card",
+   "sku": "32327793674",
+   "brand": "Fine Japan",
+   "title": "Fine Japan Гранат в таблетках, №450",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "women"
+   ],
+   "chars": 1391
+  },
+  {
+   "id": "12200",
+   "kind": "card",
+   "sku": "12200",
+   "brand": "NFO",
+   "title": "NFO Астаксантин (Astaxanthin), №60",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "skin"
+   ],
+   "chars": 711
+  },
+  {
+   "id": "06535",
+   "kind": "card",
+   "sku": "06535",
+   "brand": "NFO",
+   "title": "NFO Легкодоступное железо (Gentle Iron), №100",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "women",
+    "thyroid"
+   ],
+   "chars": 1510
+  },
+  {
+   "id": "06532",
+   "kind": "card",
+   "sku": "06532",
+   "brand": "NFO",
+   "title": "NFO Омега-3 Форте (Omega-3 Forte), №120",
+   "section": "Карточка",
+   "goals": [
+    "weight",
+    "cardio",
+    "joints",
+    "skin"
+   ],
+   "chars": 1486
+  },
+  {
+   "id": "14618",
+   "kind": "card",
+   "sku": "14618",
+   "brand": "NFO",
+   "title": "NFO Витамин D3 2000 МЕ, №100",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "joints",
+    "immune"
+   ],
+   "chars": 1161
+  },
+  {
+   "id": "10291",
+   "kind": "card",
+   "sku": "10291",
+   "brand": "NFO",
+   "title": "NFO Комплекс цинка (Zinc Complex), №90",
+   "section": "Карточка",
+   "goals": [
+    "skin",
+    "men",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 1194
+  },
+  {
+   "id": "08730",
+   "kind": "card",
+   "sku": "08730",
+   "brand": "NFO",
+   "title": "NFO Липид Баланс (Lipid Balance), №120",
+   "section": "Карточка",
+   "goals": [
+    "cardio"
+   ],
+   "chars": 1538
+  },
+  {
+   "id": "03230",
+   "kind": "card",
+   "sku": "03230",
+   "brand": "KWC",
+   "title": "KWC Коэнзим Q10 Актив, №60",
+   "section": "Карточка",
+   "goals": [
+    "cardio",
+    "energy",
+    "antiox"
+   ],
+   "chars": 1231
+  },
+  {
+   "id": "14631",
+   "kind": "card",
+   "sku": "14631",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas БонАп (Bone-Up) 3 в день, 180 капс.",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "joints"
+   ],
+   "chars": 2263
+  },
+  {
+   "id": "3233684",
+   "kind": "card",
+   "sku": "3233684",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas Метилфолат 400 мкг, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "women"
+   ],
+   "chars": 1469
+  },
+  {
+   "id": "14623",
+   "kind": "card",
+   "sku": "14623",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas Таурин 1000 мг, №100",
+   "section": "Карточка",
+   "goals": [
+    "cardio"
+   ],
+   "chars": 773
+  },
+  {
+   "id": "14622",
+   "kind": "card",
+   "sku": "14622",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas Теанин 200 мг, №60",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress"
+   ],
+   "chars": 1063
+  },
+  {
+   "id": "14500",
+   "kind": "card",
+   "sku": "14500",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas Убихинол QH-Absorb 100 мг, 60 гел. капс.",
+   "section": "Карточка",
+   "goals": [
+    "cardio",
+    "energy",
+    "antiox"
+   ],
+   "chars": 1129
+  },
+  {
+   "id": "66",
+   "kind": "card",
+   "sku": "",
+   "brand": "Jarrow Formulas",
+   "title": "Jarrow Formulas Цинк Баланс, 100 капс.",
+   "section": "Карточка",
+   "goals": [
+    "skin",
+    "men",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 858
+  },
+  {
+   "id": "10292",
+   "kind": "card",
+   "sku": "10292",
+   "brand": "Meda Pharma / Viatris",
+   "title": "АрмоЛИПИД (ArmoLIPID), таблетки",
+   "section": "Карточка",
+   "goals": [
+    "cardio"
+   ],
+   "chars": 1989
+  },
+  {
+   "id": "13924",
+   "kind": "card",
+   "sku": "13924",
+   "brand": "Nestlé Health Science",
+   "title": "ОптиФайбер (OptiFibre), порошок, 16 саше × 5 г",
+   "section": "Карточка",
+   "goals": [
+    "gut"
+   ],
+   "chars": 1380
+  },
+  {
+   "id": "32327793508",
+   "kind": "card",
+   "sku": "32327793508",
+   "brand": "Solgar",
+   "title": "Solgar Фолат 400 мкг «Метафолин», №100",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "women"
+   ],
+   "chars": 1329
+  },
+  {
+   "id": "32327793495",
+   "kind": "card",
+   "sku": "32327793495",
+   "brand": "Solgar",
+   "title": "Solgar Масло примулы вечерней 1300 мг, №30",
+   "section": "Карточка",
+   "goals": [
+    "women"
+   ],
+   "chars": 1193
+  },
+  {
+   "id": "32327793496",
+   "kind": "card",
+   "sku": "32327793496",
+   "brand": "Solgar",
+   "title": "Solgar Ресвератрол 100 мг, №60",
+   "section": "Карточка",
+   "goals": [
+    "cardio",
+    "antiox"
+   ],
+   "chars": 998
+  },
+  {
+   "id": "32327793497",
+   "kind": "card",
+   "sku": "32327793497",
+   "brand": "Solgar",
+   "title": "Solgar Селен 100 мкг, №100",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 946
+  },
+  {
+   "id": "32327793499",
+   "kind": "card",
+   "sku": "32327793499",
+   "brand": "Solgar",
+   "title": "Solgar Холин/Инозитол 500/500 мг, №100",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress",
+    "women"
+   ],
+   "chars": 834
+  },
+  {
+   "id": "32327793510",
+   "kind": "card",
+   "sku": "32327793510",
+   "brand": "Solgar",
+   "title": "Solgar Эстер-С плюс витамин C 500 мг, №50",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "immune"
+   ],
+   "chars": 999
+  },
+  {
+   "id": "32327794382",
+   "kind": "card",
+   "sku": "32327794382",
+   "brand": "Solgar",
+   "title": "Solgar Глицинат магния, №60",
+   "section": "Карточка",
+   "goals": [
+    "sleep",
+    "stress",
+    "cardio"
+   ],
+   "chars": 1276
+  },
+  {
+   "id": "32327794383",
+   "kind": "card",
+   "sku": "32327794383",
+   "brand": "Solgar",
+   "title": "Solgar Дневной стресс-контроль, №30",
+   "section": "Карточка",
+   "goals": [
+    "stress"
+   ],
+   "chars": 1220
+  },
+  {
+   "id": "32327794290",
+   "kind": "card",
+   "sku": "32327794290",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "Liposomal Vitamins Липосомальное железо + Health Complex, 50 мл",
+   "section": "Карточка",
+   "goals": [
+    "energy",
+    "women",
+    "thyroid"
+   ],
+   "chars": 2088
+  },
+  {
+   "id": "32327794291",
+   "kind": "card",
+   "sku": "32327794291",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "Liposomal Vitamins Липосомальный астаксантин, 50 мл",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "skin"
+   ],
+   "chars": 1125
+  },
+  {
+   "id": "32327794293",
+   "kind": "card",
+   "sku": "32327794293",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "Liposomal Vitamins Липосомальный витамин E, 50 мл",
+   "section": "Карточка",
+   "goals": [
+    "antiox"
+   ],
+   "chars": 1291
+  },
+  {
+   "id": "32327794292",
+   "kind": "card",
+   "sku": "32327794292",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "Liposomal Vitamins Липосомальный коэнзим Q10 + витамин E, 50 мл",
+   "section": "Карточка",
+   "goals": [
+    "cardio",
+    "energy",
+    "antiox"
+   ],
+   "chars": 1526
+  },
+  {
+   "id": "32327794295",
+   "kind": "card",
+   "sku": "32327794295",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "L'VIT Липосомальный транс-ресвератрол, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "cardio",
+    "antiox"
+   ],
+   "chars": 1222
+  },
+  {
+   "id": "32327794294",
+   "kind": "card",
+   "sku": "32327794294",
+   "brand": "Liposomal Vitamins (LV)",
+   "title": "L'VIT Липосомальный цинк + витамин C, 60 капс.",
+   "section": "Карточка",
+   "goals": [
+    "antiox",
+    "skin",
+    "men",
+    "immune",
+    "thyroid"
+   ],
+   "chars": 1539
+  },
+  {
+   "id": "algoritm-naznacheniya.md#Вступление",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Алгоритм назначения БАД врачом",
+   "section": "Вступление",
+   "goals": [
+    "process"
+   ],
+   "chars": 145
+  },
+  {
+   "id": "algoritm-naznacheniya.md#Шаги",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Алгоритм назначения БАД врачом",
+   "section": "Шаги",
+   "goals": [
+    "process"
+   ],
+   "chars": 748
+  },
+  {
+   "id": "algoritm-naznacheniya.md#Лист назначения",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Алгоритм назначения БАД врачом",
+   "section": "Лист назначения",
+   "goals": [
+    "process"
+   ],
+   "chars": 625
+  },
+  {
+   "id": "probiotiki-rekomendacii.md#Вступление",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Про-, пре-, син- и метабиотики: рекомендации НСОИМ и РГА",
+   "section": "Вступление",
+   "goals": [
+    "gut"
+   ],
+   "chars": 471
+  },
+  {
+   "id": "probiotiki-rekomendacii.md#Обозначения показаний (взрослые)",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Про-, пре-, син- и метабиотики: рекомендации НСОИМ и РГА",
+   "section": "Обозначения показаний (взрослые)",
+   "goals": [
+    "gut"
+   ],
+   "chars": 566
+  },
+  {
+   "id": "probiotiki-rekomendacii.md#Что важно для VERBA",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Про-, пре-, син- и метабиотики: рекомендации НСОИМ и РГА",
+   "section": "Что важно для VERBA",
+   "goals": [
+    "gut"
+   ],
+   "chars": 636
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Снижение веса",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Снижение веса",
+   "goals": [
+    "weight"
+   ],
+   "chars": 475
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Нормализация пищеварения",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Нормализация пищеварения",
+   "goals": [
+    "gut"
+   ],
+   "chars": 723
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Улучшение качества сна",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Улучшение качества сна",
+   "goals": [
+    "sleep"
+   ],
+   "chars": 434
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Повышение энергии",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Повышение энергии",
+   "goals": [
+    "energy"
+   ],
+   "chars": 626
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Болевой синдром при патологии ОДА",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Болевой синдром при патологии ОДА",
+   "goals": [
+    "joints"
+   ],
+   "chars": 571
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Снижение уровня стресса",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Снижение уровня стресса",
+   "goals": [
+    "stress"
+   ],
+   "chars": 513
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Антиоксидантная поддержка",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Антиоксидантная поддержка",
+   "goals": [
+    "antiox"
+   ],
+   "chars": 610
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Косметология (VerbaSkin)",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Косметология (VerbaSkin)",
+   "goals": [
+    "skin"
+   ],
+   "chars": 474
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Женское здоровье",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Женское здоровье",
+   "goals": [
+    "women"
+   ],
+   "chars": 402
+  },
+  {
+   "id": "standartizaciya-po-celyam.md#Мужское здоровье",
+   "kind": "guide",
+   "sku": "",
+   "brand": "",
+   "title": "Стандартизация назначений БАД по целям заезда",
+   "section": "Мужское здоровье",
+   "goals": [
+    "men"
+   ],
+   "chars": 379
+  }
+ ]
+}
