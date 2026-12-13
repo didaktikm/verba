@@ -225,3 +225,9 @@ def test_hard_exclusions_pde5_and_sedatives():
     assert "32327793949" in ex
     ex = dict((c.sku, r) for c, r in exclusions_for(IDX, [u("Бессонница, принимает золпидем")]))
     assert "04427" in ex
+
+
+def test_calcium_excluded_with_thiazide():
+    from app.context import exclusions_for
+    ex = {c.sku for c, _ in exclusions_for(IDX, [u("Женщина 64, остеопения, принимает гидрохлоротиазид 12,5 мг")])}
+    assert {"08780", "14631"} <= ex
