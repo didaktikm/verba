@@ -117,5 +117,5 @@ python3 tools/import_bitrix24.py --rollback data/bad/bitrix24-import-<ID>.json -
 ## Дальше
 
 - `assistant/` — AI-ассистент врача (план): будет использовать `data/bad/products.json` и руководства как базу знаний.
-- `web/` — веб-приложение на https://verba.fdecraft.ru: каталог БАД, ИИ-ассистент врача, продажи БАД терапевтов (читает `tools/products.py`, подробности в `web/README.md`).
+- `web/` — веб-приложение на https://verba.fdecraft.ru: каталог БАД, ИИ-ассистент врача (читает `tools/products.py`, подробности в `web/README.md`).
 - Новые разделы базы знаний добавляются рядом: `knowledge-base/<раздел>/`.
