@@ -119,3 +119,8 @@ def test_full_catalog_mode_has_every_card_and_final_check():
 def test_k2_complexes_and_chromium_warnings():
     assert "Варфарин" in IDX.by_sku["08780"].text
     assert "гликлазид" in IDX.by_sku["00234"].text
+
+
+def test_duo_gold_verified_without_k2_and_omega_warfarin_rule():
+    assert "витамина K в составе НЕТ" in IDX.by_sku["08781"].text
+    assert "в таблицу вариантов не включать" in IDX.by_sku["06532"].text
