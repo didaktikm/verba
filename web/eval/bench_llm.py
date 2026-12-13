@@ -2,7 +2,7 @@
 """Замер скорости и качества модели напрямую, без сайта.
 
 Берёт тот же системный промпт, что и ассистент: правила + перечень всех позиций + карточки, отобранные
-под каждый случай (app/context.py, как на сайте при CONTEXT_SELECT=1; --full = карточки всех позиций),
+под каждый случай (app/context.py) при --select или CONTEXT_SELECT=1; по умолчанию карточки всех позиций, как на сайте,
 прогоняет клинические случаи из cases.json через OpenAI-совместимый API и пишет результаты
 в формате run_eval.py, чтобы их проверил check_eval.py (артикулы, дозировки, запреты = галлюцинации).
 
@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, load_guides, select  # noqa: E402
+from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, full_base_prompt, load_guides, select  # noqa: E402
 from app.prompt import PROMPT_VERSION, load_safety  # noqa: E402
 
 
@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--repeat", type=int, default=1, help="сколько раз прогнать каждый случай (для разброса скорости)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--list-models", action="store_true", help="показать модели, доступные по ключу, и выйти")
-    ap.add_argument("--full", action="store_true", help="подробные карточки всех позиций (как до отбора контекста)")
+    ap.add_argument("--select", action="store_true", help="отбор карточек по случаю (CONTEXT_SELECT=1); по умолчанию полный каталог")
     a = ap.parse_args()
 
     giga_key = os.getenv("GIGACHAT_AUTH_KEY", "").strip()
@@ -189,13 +189,12 @@ def main():
     kb_path = Path(os.getenv("KB_PATH", WEB / "data" / "kb.json"))
     kb = json.loads(kb_path.read_text(encoding="utf-8"))
     idx = build_index(kb["products"], load_safety(kb_path.parent / "safety_notes.json"), load_guides(kb_path.parent / "guides.json"))
-    system = base_prompt(idx)  # неизменная часть, для отпечатка в answers.json
+    full = not a.select and os.getenv("CONTEXT_SELECT", "0") != "1"  # как на сайте: по умолчанию полный каталог
+    system = full_base_prompt(idx) if full else base_prompt(idx)  # неизменная часть, для отпечатка в answers.json
 
     def system_for(query: str) -> str:
         sel = select(idx, [{"role": "user", "content": query}])
-        if a.full:
-            sel.cards, sel.full = idx.cards, True
-        return build_prompt(idx, sel)
+        return build_prompt(idx, sel, full_catalog=full)
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     if a.only:
         cases = [c for c in cases if c["id"] in a.only]
@@ -253,7 +252,7 @@ def main():
         results = sorted([r for r in old.get("results", []) if r["id"] not in ids] + results, key=lambda r: r["id"])
         runs = sorted([r for r in old.get("runs", []) if r["id"] not in ids] + runs, key=lambda r: (r["id"], r["try"]))
     meta = {"label": a.label, "url": base, "model": model, "extra_body": extra, "kb": kb.get("generated_at"),
-            "prompt_version": PROMPT_VERSION, "context": "full" if a.full else INDEX_VERSION,
+            "prompt_version": PROMPT_VERSION, "context": "full" if full else INDEX_VERSION,
             "system_sha": hashlib.sha256(system.encode()).hexdigest()[:12], "max_tokens": max_tokens, "reasoning": reasoning, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 

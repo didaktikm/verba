@@ -47,6 +47,7 @@ def main():
     allsel = select(idx, [])
     allsel.cards, allsel.full = idx.cards, True
     new_full = build_prompt(idx, allsel)
+    full_cat = build_prompt(idx, select(idx, [{"role": "user", "content": cases[0]["query"]}]), full_catalog=True)
     rows = []
     for c in cases:
         sel = select(idx, [{"role": "user", "content": c["query"]}])
@@ -55,7 +56,8 @@ def main():
     cols = ["символов"] + [f"токенов {n}" for n, _ in toks]
     lines = ["| Вариант | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|",
              "| До: все карточки (main) | " + " | ".join(f"{x:,}".replace(",", " ") for x in count(old)) + " |",
-             "| После, весь каталог (запрос без целей) | " + " | ".join(f"{x:,}".replace(",", " ") for x in count(new_full)) + " |"]
+             f"| После, полный каталог по умолчанию ({cases[0]['id']}) | " + " | ".join(f"{x:,}".replace(",", " ") for x in count(full_cat)) + " |",
+             "| После, отбор, весь каталог (запрос без целей) | " + " | ".join(f"{x:,}".replace(",", " ") for x in count(new_full)) + " |"]
     for label, fn in (("медиана", statistics.median), ("среднее", statistics.mean), ("максимум", max), ("минимум", min)):
         vals = [fn([r[4][i] for r in rows]) for i in range(len(cols))]
         lines.append(f"| После, отбор: {label} по {len(rows)} случаям | " + " | ".join(f"{round(x):,}".replace(",", " ") for x in vals) + " |")

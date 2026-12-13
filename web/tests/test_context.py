@@ -6,7 +6,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WEB))
 
-from app.context import build_index, build_prompt, load_guides, merge_history, select, trim_history  # noqa: E402
+from app.context import build_index, build_prompt, full_base_prompt, load_guides, merge_history, select, trim_history  # noqa: E402
 from app.prompt import load_safety  # noqa: E402
 
 KB = json.loads((WEB / "data" / "kb.json").read_text(encoding="utf-8"))
@@ -104,3 +104,18 @@ def test_trim_history_keeps_first_and_last():
     roles = [m["role"] for m in out]
     assert all(r1 != r2 for r1, r2 in zip(roles, roles[1:]))
     assert trim_history(msgs, 0) == msgs
+
+
+def test_full_catalog_mode_has_every_card_and_final_check():
+    c = next(c for c in CASES if "graves" in c["id"])
+    prompt = build_prompt(IDX, select(IDX, [u(c["query"])]), full_catalog=True)
+    assert prompt.startswith(full_base_prompt(IDX))
+    assert all(card.text in prompt for card in IDX.cards)
+    assert "ПЕРЕД ОТВЕТОМ ПРОВЕРЬ" in prompt and "ПЕРЕЧЕНЬ ВСЕХ ПОЗИЦИЙ" not in prompt
+    iron = IDX.by_sku["32327794290"]
+    assert "тиамазол" in iron.text
+
+
+def test_k2_complexes_and_chromium_warnings():
+    assert "Варфарин" in IDX.by_sku["08780"].text
+    assert "гликлазид" in IDX.by_sku["00234"].text

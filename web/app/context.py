@@ -30,7 +30,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .prompt import CONTEXT_RULE, FINAL_CHECK, SYSTEM_RULES, product_block
+from .prompt import CONTEXT_RULE, CONTEXT_RULE_FULL, FINAL_CHECK, SYSTEM_RULES, product_block
 
 # Меняйте при правке словарей и правил отбора: входит в ключ кэша ответов.
 INDEX_VERSION = "2026-12-13.1"
@@ -315,9 +315,20 @@ def base_prompt(idx: Index) -> str:
             f"ПЕРЕЧЕНЬ ВСЕХ ПОЗИЦИЙ:\n{idx.catalog_list}")
 
 
-def build_prompt(idx: Index, sel: Selection) -> str:
-    head = "все позиции каталога" if sel.full else f"{len(sel.cards)} из {len(idx.cards)}, отобраны по запросу"
-    parts = [base_prompt(idx), f"\n\nПОДРОБНЫЕ КАРТОЧКИ ({head}):\n\n" + "\n\n---\n\n".join(c.text for c in sel.cards)]
+def full_base_prompt(idx: Index) -> str:
+    """Неизменная часть в режиме полного каталога: правила + все карточки (без отдельного перечня)."""
+    return (f"{SYSTEM_RULES}{CONTEXT_RULE_FULL}\n\nКАТАЛОГ VERBA ({len(idx.cards)} позиций):\n\n"
+            + "\n\n---\n\n".join(c.text for c in idx.cards))
+
+
+def build_prompt(idx: Index, sel: Selection, full_catalog: bool = False) -> str:
+    """full_catalog=True: правила + карточки всех позиций (по умолчанию на сайте, CONTEXT_SELECT=0);
+    иначе правила + перечень всех позиций + карточки, отобранные по диалогу. Разделы руководств — по целям в обоих режимах."""
+    if full_catalog:
+        parts = [full_base_prompt(idx)]
+    else:
+        head = "все позиции каталога" if sel.full else f"{len(sel.cards)} из {len(idx.cards)}, отобраны по запросу"
+        parts = [base_prompt(idx), f"\n\nПОДРОБНЫЕ КАРТОЧКИ ({head}):\n\n" + "\n\n---\n\n".join(c.text for c in sel.cards)]
     if sel.guides:
         parts.append("\n\nРУКОВОДСТВА VERBA (разделы по целям запроса):\n\n" + "\n\n---\n\n".join(
             f"### {g.title} — {g.section}\n{g.text}" for g in sel.guides))

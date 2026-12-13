@@ -20,8 +20,8 @@
   SESSION_HOURS       срок жизни сессии, по умолчанию 12
   KB_PATH             путь к kb.json (по умолчанию data/kb.json рядом с app/)
   CHAT_RATE_PER_HOUR  лимит запросов к ассистенту с одного IP (по умолчанию 60)
-  CONTEXT_SELECT      1 (по умолчанию) = в промпт идут перечень всех позиций + подробные карточки, отобранные
-                      по диалогу (app/context.py); 0 = подробные карточки всех позиций, как раньше
+  CONTEXT_SELECT      0 (по умолчанию) = подробные карточки всех позиций (полный каталог, решение Алды 13.12);
+                      1 = перечень всех позиций + подробные карточки, отобранные по диалогу (app/context.py)
   HISTORY_MAX_CHARS   сколько символов истории диалога отправлять модели (по умолчанию 24000; 0 = всю).
                       Первое сообщение врача (описание пациента) уходит всегда.
   RAG_ENABLED         зарезервировано, должно быть 0: векторного поиска нет (решение: каталог мал, RAG не нужен)
@@ -45,7 +45,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .context import (INDEX_VERSION, base_prompt, build_index, build_prompt, load_guides, merge_history, select,
+from .context import (INDEX_VERSION, base_prompt, build_index, full_base_prompt, build_prompt, load_guides, merge_history, select,
                       trim_history)
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
@@ -77,11 +77,11 @@ RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
 SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
 INDEX = build_index(KB["products"], SAFETY, load_guides(KB_PATH.parent / "guides.json"))
-CONTEXT_SELECT = os.getenv("CONTEXT_SELECT", "1") != "0"
+CONTEXT_SELECT = os.getenv("CONTEXT_SELECT", "0") == "1"
 HISTORY_MAX_CHARS = int(os.getenv("HISTORY_MAX_CHARS", "24000"))
 if os.getenv("RAG_ENABLED", "0") != "0":
     raise SystemExit("RAG_ENABLED не поддерживается: контекст отбирается детерминированно (CONTEXT_SELECT)")
-SYSTEM_PROMPT = base_prompt(INDEX)  # неизменная часть: правила + перечень всех позиций
+SYSTEM_PROMPT = base_prompt(INDEX) if CONTEXT_SELECT else full_base_prompt(INDEX)  # неизменная часть промпта
 # Отпечаток всего содержимого (все карточки с заметками по безопасности + руководства): правка любой из них сбрасывает кэш.
 _ALL = select(INDEX, [])
 CONTENT_SHA = hashlib.sha256((build_prompt(INDEX, _ALL) + "".join(g.text for g in INDEX.guides)).encode()).hexdigest()[:12]
@@ -111,7 +111,7 @@ def current_prompt(msgs: list[dict]) -> tuple[str, str, object]:
         sel.cards, sel.full = INDEX.cards, True
     active = STORE.active_directives()
     tag = ",".join(str(d["id"]) for d in active)
-    return build_prompt(INDEX, sel) + directives_block(active), tag, sel
+    return build_prompt(INDEX, sel, full_catalog=not CONTEXT_SELECT) + directives_block(active), tag, sel
 log.info("kb: %d позиций, руководств %d разделов, неизменная часть промпта %d символов, отбор карточек %s",
          len(KB["products"]), len(INDEX.guides), len(SYSTEM_PROMPT), "вкл" if CONTEXT_SELECT else "выкл")
 
