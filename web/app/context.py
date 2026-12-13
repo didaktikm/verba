@@ -284,6 +284,15 @@ def exclusions_for(idx: "Index", messages: list[dict]) -> list[tuple[Chunk, str]
     return [(c, "; ".join(out[c.sku])) for c in idx.cards if c.sku in out]
 
 
+# Интервалы приёма — только для лекарств пациента (13.12, прогон v7: перечень из правила 5 промпта модель
+# переписывала в ответ с припиской «если принимает»).
+INTERVALS = {
+    "levothyroxine": "Левотироксин: железо, кальций, магний, цинк, пищевые волокна — не ранее чем через 4 ч после него.",
+    "abx": "Тетрациклины, фторхинолоны: железо, кальций, магний, цинк — антибиотик за 2 ч до или через 4–6 ч после (по инструкции препарата).",
+    "bisphosphonate": "Бисфосфонаты: кальций, магний, железо — в другое время суток, не ранее чем через 30–60 мин после бисфосфоната (по инструкции препарата).",
+}
+
+
 def safety_block(idx: "Index", messages: list[dict], cards: list[Chunk]) -> str:
     """Пункты справки по безопасности с условием — только те, что относятся к этому пациенту."""
     found, med_info = patient_conditions(idx, messages)
@@ -305,9 +314,14 @@ def safety_block(idx: "Index", messages: list[dict], cards: list[Chunk]) -> str:
     else:
         head = ("\n\nБЕЗОПАСНОСТЬ ПО ЛЕКАРСТВАМ И ДИАГНОЗАМ (в запросе нет сведений о лекарствах пациента: ниже все пункты справки; "
                 "в «Уточнить у пациента» спроси о постоянных лекарствах и учти эти пункты в «Осторожно»).")
+    intervals = [txt for k, txt in INTERVALS.items() if k in found or not med_info]
+    if intervals:
+        by_group["Интервалы приёма с лекарствами пациента"] = intervals
+        group_skus["Интервалы приёма с лекарствами пациента"] = ()
     if not by_group:
         return head if med_info and found else ""
-    return head + "\n" + "\n".join(f"- {g} ({', '.join(group_skus[g])}): " + " ".join(t) for g, t in by_group.items())
+    return head + "\n" + "\n".join(f"- {g}" + (f" ({', '.join(group_skus[g])})" if group_skus[g] else "") + ": " + " ".join(t)
+                              for g, t in by_group.items())
 
 
 # Фразы противопоказаний карточек про конкретные лекарства и болезни -> ключи условий справки (13.12, прогон v6:

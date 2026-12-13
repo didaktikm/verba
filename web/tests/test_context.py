@@ -207,3 +207,13 @@ def test_card_contra_shown_only_for_patient_condition():
     assert "кумарин" not in safety_block(idx, doac, idx.cards)
     assert "кумарин" in safety_block(idx, warf, idx.cards)
     assert "ишемической болезни" not in safety_block(idx, doac, idx.cards)
+
+
+def test_intervals_only_for_patient_drugs():
+    from app.context import safety_block
+    levo = [u("Женщина 50, гипотиреоз, принимает левотироксин 75 мкг, усталость")]
+    none = [u("Мужчина 45, принимает аторвастатин, хочет больше энергии")]
+    assert "Левотироксин: железо" in safety_block(IDX, levo, IDX.cards)
+    blk = safety_block(IDX, none, IDX.cards)
+    assert "Левотироксин" not in blk and "Бисфосфонат" not in blk
+    assert "левотироксин" not in full_base_prompt(IDX).split("КАТАЛОГ")[0].lower()
