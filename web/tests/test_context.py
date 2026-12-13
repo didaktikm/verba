@@ -184,3 +184,26 @@ def test_conditional_clauses_only_for_this_patient():
 def test_no_medication_info_gets_all_clauses():
     p = build_prompt(IDX, select(IDX, [u("Подберите что-нибудь для суставов")]), full_catalog=True)
     assert "в запросе нет сведений о лекарствах" in p and "Варфарин:" in p and "Левотироксин: разносить" in p
+
+
+def test_card_contraindications_split_by_condition():
+    from app.context import split_card_contra
+    idx = IDX
+    known = idx.rules.conditions
+    general, cond = split_card_contra("Только для взрослых. При приёме антикоагулянтов кумаринового ряда — предварительно "
+                                      "проконсультироваться с врачом. Проконсультироваться с врачом при беременности, "
+                                      "приёме лекарств (особенно антидепрессантов) или наличии заболеваний.", known)
+    assert "кумарин" not in general and "антидепрессант" not in general
+    assert "беременности" in general and "приёме лекарств" in general
+    assert [k for k, _ in cond] == [("serotonergic",), ("warfarin",)]
+
+
+def test_card_contra_shown_only_for_patient_condition():
+    from app.context import safety_block
+    idx = IDX
+    assert "кумарин" not in idx.by_sku["08300"].text
+    doac = [{"role": "user", "content": "Мужчина 70, ФП, принимает апиксабан, гонартроз"}]
+    warf = [{"role": "user", "content": "Мужчина 70, механический клапан, принимает варфарин, гонартроз"}]
+    assert "кумарин" not in safety_block(idx, doac, idx.cards)
+    assert "кумарин" in safety_block(idx, warf, idx.cards)
+    assert "ишемической болезни" not in safety_block(idx, doac, idx.cards)

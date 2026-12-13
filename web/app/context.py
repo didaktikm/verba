@@ -310,10 +310,72 @@ def safety_block(idx: "Index", messages: list[dict], cards: list[Chunk]) -> str:
     return head + "\n" + "\n".join(f"- {g} ({', '.join(group_skus[g])}): " + " ".join(t) for g, t in by_group.items())
 
 
+# Фразы противопоказаний карточек про конкретные лекарства и болезни -> ключи условий справки (13.12, прогон v6:
+# модель пересказывала «при антикоагулянтах кумаринового ряда», «при ИБС» у пациентов без них).
+CARD_CONDITIONS = [
+    (re.compile(r"антикоагулянт|варфарин|гепарин|кумарин"), "anticoag"),
+    (re.compile(r"антидепрессант"), "serotonergic"),
+    (re.compile(r"глюкоз|сахара крови|диабет|сахароснижа"), "diabetes"),
+    (re.compile(r"антигипертензив"), "hypertension"),
+    (re.compile(r"болезн[а-я]* почек"), "ckd"),
+    (re.compile(r"астм|глауком|герпес"), "arginine_cautions"),
+    (re.compile(r"инфаркт|ишемическ"), "ihd"),
+    (re.compile(r"тиазид"), "thiazide"),
+    (re.compile(r"гиполипидеми|статин"), "statin"),
+    (re.compile(r"противоэпилепт"), "epilepsy"),
+    (re.compile(r"химиотерап"), "immunodeficiency"),
+    (re.compile(r"l-допа|леводоп"), "levodopa"),
+]
+# Предложение с этими словами остаётся в карточке целиком: беременность, возраст, аллергия касаются любого пациента.
+_CARD_KEEP = re.compile(r"беремен|кормлен|грудн|младше|старше|до 18|аллерг|ракообразн")
+_PAREN = re.compile(r"(при приёме лекарств|приёме лекарств|при заболеваниях|заболеваниях)?\s*\((особенно [^)]*)\)")
+
+
+def _card_keys(text: str, known: dict) -> tuple:
+    t = norm(text)
+    keys = [k for rx, k in CARD_CONDITIONS if k in known and rx.search(t)]
+    if "кумарин" in t and "warfarin" in known:  # «кумаринового ряда» — это варфарин, не ПОАК
+        keys = ["warfarin"] + [k for k in keys if k != "anticoag"]
+    return tuple(keys)
+
+
+def split_card_contra(text: str, known: dict) -> tuple[str, list[tuple[tuple, str]]]:
+    """Делит противопоказания карточки: общее остаётся в карточке, фразы про конкретные лекарства и болезни
+    уходят в пункты с условием (их подставляет safety_block, только если условие есть у пациента)."""
+    cond: list[tuple[tuple, str]] = []
+
+    def paren(m: re.Match) -> str:
+        keys = _card_keys(m.group(2), known)
+        if not keys:
+            return m.group(0)
+        lead = (m.group(1) or "").removeprefix("при ")
+        cond.append((keys, f"При {lead}, {m.group(2)}, — консультация врача." if lead else f"Консультация врача: {m.group(2)}."))
+        return f" {m.group(1)}" if m.group(1) else ""
+    text = _PAREN.sub(paren, text)
+    keep = []
+    for sent in re.split(r"(?<=\.)\s+", text):
+        keys = _card_keys(sent, known)
+        if keys and not _CARD_KEEP.search(norm(sent)):
+            cond.append((keys, sent))
+        elif sent:
+            keep.append(sent)
+    return re.sub(r"\s{2,}", " ", " ".join(keep)).replace(" ,", ","), cond
+
+
 def build_index(products: list[dict], safety: dict | None = None, guides: dict | None = None,
                 rules: SafetyRules | None = None) -> Index:
+    rules = rules or SafetyRules()
+    # Копия: пункты из карточек добавляются к пунктам справки, исходный объект не меняем.
+    rules = SafetyRules(conditions=dict(rules.conditions), clauses=list(rules.clauses), exclusions=list(rules.exclusions))
     cards = []
     for p in products:
+        if p.get("contraindications") and rules.conditions:
+            general, cond = split_card_contra(p["contraindications"], rules.conditions)
+            if cond:
+                p = {**p, "contraindications": general}
+                for keys, text in cond:
+                    rules.clauses.append((f"Противопоказания карточки {p.get('sku') or p.get('title', '')}",
+                                          (p.get("sku", ""),), keys, text))
         text = product_block(p, safety)
         hay = norm(" ".join([p.get("title", ""), p.get("official_name", ""), p.get("goals", "")]))
         goals = tuple(k for k, rx in _GOAL_P if rx.search(hay))
@@ -321,7 +383,7 @@ def build_index(products: list[dict], safety: dict | None = None, guides: dict |
         cards.append(Chunk(id=p.get("id") or p.get("sku") or p.get("title", ""), kind="card", title=p.get("title", ""),
                            text=f"{header}\n{text}", sku=p.get("sku", ""), brand=p.get("brand", ""), goals=goals,
                            section="Карточка"))
-    idx = Index(cards=cards, guides=parse_guides(guides), rules=rules or SafetyRules())
+    idx = Index(cards=cards, guides=parse_guides(guides), rules=rules)
     for c in cards:
         if c.sku:
             idx.by_sku[c.sku] = c

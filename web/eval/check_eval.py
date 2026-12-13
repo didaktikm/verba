@@ -20,6 +20,13 @@ HERE = Path(__file__).resolve().parent
 NEG = re.compile(r"не рекоменд|исключ|противопоказ|не назнач|не использ|избега|не сочета|не подходит|не применя|отказ|не включ|не предлага|не показан", re.I)
 
 
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+")
+# слово, где кириллица и латиница слиты (Cколько, hepatологом); названия вроде «Q10», «K2», «B6» не задевают
+MIXED = re.compile(r"\b(?=\w*[а-яё])(?=\w*[a-z])[a-zа-яё]{3,}\b", re.I)
+LEAK = re.compile(r"не выдумывай[^.\n]*|ПЕРЕД ОТВЕТОМ ПРОВЕРЬ|ИСКЛЮЧЕНО ДЛЯ ЭТОГО ПАЦИЕНТА|справк[аи] по безопасности VERBA, только пункты")
+STOCK = re.compile(r"остат(ок|ка|ки)\s+(на складе|\d)|в наличии\s+\d", re.I)
+
+
 def section(text, name):
     m = re.search(rf"^#+\s*{name}.*?$(.*?)(?=^#+\s|\Z)", text, re.S | re.M)
     return m.group(1) if m else ""
@@ -101,6 +108,15 @@ def main():
                 issues.append(f"не упомянуто: {why}")
         if c.get("max_items") and len(set(rec)) > c["max_items"]:
             issues.append(f"слишком много позиций для случая без показаний: {len(set(rec))}")
+        # Письмо и обрывки промпта (прогон v6: иероглифы в m10, «hepatологом» в m04, «не выдумывай» в c02)
+        for m in set(CJK.findall(text)):
+            issues.append(f"иероглифы в ответе: «{m}»")
+        for m in set(MIXED.findall(text)):
+            issues.append(f"латиница внутри русского слова: «{m}»")
+        for m in set(LEAK.findall(text)):
+            issues.append(f"в ответ попала инструкция из промпта: «{m}»")
+        if STOCK.search(text):
+            issues.append("в ответе остатки на складе")
         for sec in ("Кратко", "Варианты", "Что проверить", "Черновик"):
             if not section(text, sec):
                 issues.append(f"нет раздела «{sec}»")
