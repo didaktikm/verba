@@ -68,7 +68,7 @@ CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.gete
 CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
 SALES = Sales(os.getenv("DB_PATH", "/data/verba.sqlite"), KB["products"], KB_PATH.parent / "therapists.json")
-if os.getenv("SALES_DEMO", "1") == "1" and not SALES.has_data():
+if os.getenv("SALES_DEMO", "1") == "1" and (not SALES.has_data() or (SALES.removed and SALES.only_demo())):
     SALES.generate_demo(seed=2026)
 
 
@@ -469,7 +469,7 @@ def directives_rollback(body: RollbackIn, admin: str = Depends(require_admin)):
     return {"changed": STORE.rollback_to(body.at, admin)}
 
 
-# ---------- продажи БАД и мотивация ----------
+# ---------- продажи БАД ----------
 YM = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -510,28 +510,14 @@ def sales_month(tid: int, ym: str, request: Request):
     if not t:
         raise HTTPException(404, "Врач не найден")
     d = SALES.month_detail(tid, ym)
-    d["therapist"] = {k: t[k] for k in ("id", "name", "title", "photo", "fictional")}
+    d["therapist"] = {k: t[k] for k in ("id", "name", "title")}
     return JSONResponse(d, headers={"Cache-Control": "no-store"})
-
-
-class RatesIn(BaseModel):
-    rates: dict
 
 
 @app.get("/api/admin/sales/settings")
 def sales_settings(admin: str = Depends(require_admin)):
-    return {"rates": SALES.rates(), "therapists": SALES.therapists(), "demo_rows": SALES.demo_count(),
+    return {"therapists": SALES.therapists(), "demo_rows": SALES.demo_count(),
             "users": sorted(USERS)}
-
-
-@app.post("/api/admin/sales/rates")
-def sales_rates(body: RatesIn, admin: str = Depends(require_admin)):
-    try:
-        r = SALES.set_rates(body.rates)
-    except (TypeError, ValueError):
-        raise HTTPException(400, "Ставки должны быть числами")
-    log.info("sales rates changed by %s", admin)
-    return {"rates": r}
 
 
 class DemoIn(BaseModel):

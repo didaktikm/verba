@@ -393,7 +393,7 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 }
 
 /* =====================================================================
-   Продажи и мотивация
+   Продажи БАД
    ===================================================================== */
 .sales { padding-bottom: 72px; }
 .demo-note { margin: 28px 0 0; padding: 14px 18px; border-radius: 14px; background: #fbf4e6; border: 1px solid #efe1c2; color: #6b5527; font-size: 14px; }
@@ -424,8 +424,6 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .chart .bar.cur { fill: var(--green-d); }
 .chart .hit { fill: transparent; cursor: default; }
 .chart .hit:hover { fill: rgba(83,110,74,.06); }
-.chart .ref { stroke: #b08d57; stroke-width: 1.5; stroke-dasharray: 5 4; }
-.chart .ref-t { fill: #8a6a35; }
 .ch-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--navy); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); }
 .ch-tip span { font-size: 15px; }
 .ch-tip small { color: #c8ccd4; }
@@ -449,7 +447,7 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .tbl .tag { font-size: 10px; padding: 2px 6px; border-radius: 999px; vertical-align: middle; }
 .doc { display: flex; align-items: center; gap: 14px; }
 .doc small { max-width: 420px; }
-.doc-ph { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: none; background: var(--sand); }
+.doc-ph { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--sand); }
 .doc-ini { display: inline-flex; align-items: center; justify-content: center; color: var(--green); font-size: 16px; letter-spacing: .04em; background: var(--green-l); }
 .doc-ph.big { width: 84px; height: 84px; font-size: 26px; }
 .inbar { display: block; height: 3px; border-radius: 2px; background: var(--green); width: var(--w); margin: 0 0 6px auto; opacity: .7; }
@@ -467,10 +465,6 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .doc-total { margin-left: auto; text-align: right; }
 .doc-total span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .doc-total b { font-size: 34px; font-weight: 400; color: var(--green-d); }
-.month-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
-.tbl.calc { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-s); border-collapse: separate; overflow: hidden; }
-.tbl.calc tr.zero td { color: #aaa; }
-.tbl.calc tfoot td { color: var(--green-d); font-size: 17px; }
 .sales-list td { font-size: 14px; padding: 11px 14px; }
 .sales-list th { padding: 12px 14px; }
 .clients-note { margin-top: 20px; background: var(--green-l); border-radius: 18px; padding: 18px 22px; }
@@ -479,18 +473,15 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .sales-admin { margin-top: 48px; }
 .sales-admin details { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-s); padding: 0 26px; }
 .sales-admin summary { cursor: pointer; padding: 20px 0; font-size: 18px; color: var(--ink); }
-.sa-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; padding: 8px 0 28px; }
+.sa-grid { display: grid; grid-template-columns: minmax(0, 560px); gap: 40px; padding: 8px 0 28px; }
 .sa-grid h3 { font-size: 20px; margin-bottom: 6px; }
-.rates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; margin: 16px 0; }
-.rates-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.rates-grid .wide { grid-column: 1 / -1; }
-.rates-grid .field, .login-row .field { border-radius: 10px; border-color: var(--line); padding: 9px 12px; }
+.login-row .field { border-radius: 10px; border-color: var(--line); padding: 9px 12px; }
 .login-row { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; }
 .sa-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .ethic { margin-top: 32px; color: var(--muted); font-size: 13px; max-width: 760px; }
 @media (max-width: 1100px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
-  .charts, .month-grid, .sa-grid { grid-template-columns: 1fr; }
+  .charts, .sa-grid { grid-template-columns: 1fr; }
   .top-list li { grid-template-columns: 1fr 160px; }
   .top-list .tp-bar { display: none; }
 }
@@ -499,14 +490,12 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
   .kpi { padding: 14px 16px; }
   .kpi b { font-size: 21px; }
   .crumbs { margin-left: 0; width: 100%; }
-  .rates-grid { grid-template-columns: 1fr 1fr; }
   .doc-head { flex-wrap: wrap; }
   .doc-total { margin-left: 0; text-align: left; width: 100%; }
 }
 .sales .src { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 12px 0 0; }
 .sales-list td:nth-child(2) { min-width: 220px; }
 .sales-list td:nth-child(5), .sales-list td:nth-child(6) { min-width: 90px; }
-.chart .ref-t { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 /* главная: четыре плитки */
 .tools-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .tool .tag.done { margin-top: auto; margin-bottom: 14px; border-color: var(--green); color: var(--green); background: var(--green-l); border-radius: 999px; padding: 4px 12px; }
@@ -629,10 +618,9 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 
 /* поля и сетки не должны раздвигать страницу шире экрана */
 .toolbar .field { min-width: 0; max-width: 100%; }
-.sa-grid > *, .month-grid > *, .charts > * { min-width: 0; }
+.sa-grid > *, .charts > * { min-width: 0; }
 @media (max-width: 640px) {
   .toolbar .search, .toolbar select { flex: 1 1 100%; }
-  .rates-grid { grid-template-columns: 1fr; }
   .login-row { grid-template-columns: 1fr; }
   .top-list li { grid-template-columns: minmax(0, 1fr) auto; }
 }
@@ -642,7 +630,4 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
   h1 { hyphens: auto; -webkit-hyphens: auto; }
   .hero-photo h1 { font-size: 30px; }
 }
-.rates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.rates-grid label, .rates-grid .field, .login-row .field { min-width: 0; width: 100%; }
-@media (max-width: 900px) { .rates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .rates-grid { grid-template-columns: minmax(0, 1fr); } }
+.login-row .field { min-width: 0; width: 100%; }
