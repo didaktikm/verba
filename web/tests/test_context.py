@@ -217,3 +217,11 @@ def test_intervals_only_for_patient_drugs():
     blk = safety_block(IDX, none, IDX.cards)
     assert "Левотироксин" not in blk and "Бисфосфонат" not in blk
     assert "левотироксин" not in full_base_prompt(IDX).split("КАТАЛОГ")[0].lower()
+
+
+def test_hard_exclusions_pde5_and_sedatives():
+    from app.context import exclusions_for
+    ex = dict((c.sku, r) for c, r in exclusions_for(IDX, [u("Мужчина 62, ДГПЖ, принимает тадалафил 5 мг")]))
+    assert "32327793949" in ex
+    ex = dict((c.sku, r) for c, r in exclusions_for(IDX, [u("Бессонница, принимает золпидем")]))
+    assert "04427" in ex
