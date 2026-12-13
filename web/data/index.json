@@ -665,7 +665,7 @@
    "goals": [
     "antiox"
    ],
-   "chars": 1033
+   "chars": 1133
   },
   {
    "id": "14184",
@@ -678,7 +678,7 @@
     "gut",
     "antiox"
    ],
-   "chars": 914
+   "chars": 1014
   },
   {
    "id": "14185",
@@ -692,7 +692,7 @@
     "cardio",
     "joints"
    ],
-   "chars": 1060
+   "chars": 1160
   },
   {
    "id": "14340",
@@ -705,7 +705,7 @@
     "weight",
     "antiox"
    ],
-   "chars": 973
+   "chars": 1073
   },
   {
    "id": "11764",
@@ -717,7 +717,7 @@
    "goals": [
     "gut"
    ],
-   "chars": 1204
+   "chars": 1304
   },
   {
    "id": "11765",
@@ -730,7 +730,7 @@
     "sleep",
     "stress"
    ],
-   "chars": 1627
+   "chars": 1727
   },
   {
    "id": "11766",
@@ -740,7 +740,7 @@
    "title": "VERBAVITA Mineral complex, 30 стиков × 5 г",
    "section": "Карточка",
    "goals": [],
-   "chars": 707
+   "chars": 807
   },
   {
    "id": "04427",
@@ -855,7 +855,7 @@
    "goals": [
     "weight"
    ],
-   "chars": 1288
+   "chars": 1387
   },
   {
    "id": "14619",
@@ -1064,7 +1064,7 @@
    "goals": [
     "weight"
    ],
-   "chars": 1173
+   "chars": 1272
   },
   {
    "id": "08308",
@@ -1383,7 +1383,7 @@
     "joints",
     "skin"
    ],
-   "chars": 940
+   "chars": 916
   },
   {
    "id": "14618",
