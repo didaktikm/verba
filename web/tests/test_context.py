@@ -161,3 +161,10 @@ def test_exclusion_block_in_prompt_and_selection():
 
 def test_insulin_resistance_is_not_insulin():
     assert "00234" not in excluded_skus("Инсулинорезистентность, HOMA-IR 3,1, лекарства не принимает")
+
+
+def test_ivf_and_tamoxifen_exclusions():
+    cases = {c["id"]: c["query"] for c in CASES}
+    assert {"04427", "32327793497"} <= excluded_skus(cases["c04-ivf-43"])
+    assert {"08675", "32327793674"} <= excluded_skus(cases["w09-breast-cancer-tamoxifen"])
+    assert "Остаток:" not in IDX.by_sku["08299"].text
