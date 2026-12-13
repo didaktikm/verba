@@ -20,6 +20,11 @@
   SESSION_HOURS       срок жизни сессии, по умолчанию 12
   KB_PATH             путь к kb.json (по умолчанию data/kb.json рядом с app/)
   CHAT_RATE_PER_HOUR  лимит запросов к ассистенту с одного IP (по умолчанию 60)
+  CONTEXT_SELECT      1 (по умолчанию) = в промпт идут перечень всех позиций + подробные карточки, отобранные
+                      по диалогу (app/context.py); 0 = подробные карточки всех позиций, как раньше
+  HISTORY_MAX_CHARS   сколько символов истории диалога отправлять модели (по умолчанию 24000; 0 = всю).
+                      Первое сообщение врача (описание пациента) уходит всегда.
+  RAG_ENABLED         зарезервировано, должно быть 0: векторного поиска нет (решение: каталог мал, RAG не нужен)
 """
 import json
 import logging
@@ -40,7 +45,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block, load_safety
+from .context import (INDEX_VERSION, base_prompt, build_index, build_prompt, load_guides, merge_history, select,
+                      trim_history)
+from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
 
 log = logging.getLogger("verba")
@@ -69,9 +76,18 @@ RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
 SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
-SYSTEM_PROMPT = build_system_prompt(KB["products"], SAFETY)
+INDEX = build_index(KB["products"], SAFETY, load_guides(KB_PATH.parent / "guides.json"))
+CONTEXT_SELECT = os.getenv("CONTEXT_SELECT", "1") != "0"
+HISTORY_MAX_CHARS = int(os.getenv("HISTORY_MAX_CHARS", "24000"))
+if os.getenv("RAG_ENABLED", "0") != "0":
+    raise SystemExit("RAG_ENABLED не поддерживается: контекст отбирается детерминированно (CONTEXT_SELECT)")
+SYSTEM_PROMPT = base_prompt(INDEX)  # неизменная часть: правила + перечень всех позиций
+# Отпечаток всего содержимого (все карточки с заметками по безопасности + руководства): правка любой из них сбрасывает кэш.
+_ALL = select(INDEX, [])
+CONTENT_SHA = hashlib.sha256((build_prompt(INDEX, _ALL) + "".join(g.text for g in INDEX.guides)).encode()).hexdigest()[:12]
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
-CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}"
+CACHE_SCOPE = (f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{CONTENT_SHA}"
+               f"|ctx:{INDEX_VERSION if CONTEXT_SELECT else 'full'}|h:{HISTORY_MAX_CHARS}")
 if EXTRA_BODY or OPENAI_REASONING:  # режим модели (например, thinking у DeepSeek) — отдельный кэш
     CACHE_SCOPE += f"|{OPENAI_REASONING}|{json.dumps(EXTRA_BODY, sort_keys=True)}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
@@ -85,12 +101,19 @@ DROP TABLE IF EXISTS therapists;
 """)
 
 
-def current_prompt() -> tuple[str, str]:
-    """Системный промпт с активными корректировками и его метка для ключа кэша."""
+def current_prompt(msgs: list[dict]) -> tuple[str, str, object]:
+    """Системный промпт под этот диалог (отобранные карточки) + корректировки, метка для ключа кэша и отбор.
+
+    Отбор детерминирован: один и тот же диалог даёт тот же промпт, поэтому ключ кэша по сообщениям остаётся верным.
+    """
+    sel = select(INDEX, msgs)
+    if not CONTEXT_SELECT:
+        sel.cards, sel.full = INDEX.cards, True
     active = STORE.active_directives()
     tag = ",".join(str(d["id"]) for d in active)
-    return SYSTEM_PROMPT + directives_block(active), tag
-log.info("kb: %d позиций, системный промпт %d символов", len(KB["products"]), len(SYSTEM_PROMPT))
+    return build_prompt(INDEX, sel) + directives_block(active), tag, sel
+log.info("kb: %d позиций, руководств %d разделов, неизменная часть промпта %d символов, отбор карточек %s",
+         len(KB["products"]), len(INDEX.guides), len(SYSTEM_PROMPT), "вкл" if CONTEXT_SELECT else "выкл")
 
 app = FastAPI(title="VERBA для врачей", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -267,7 +290,8 @@ def products():
 def status():
     return {"assistant_enabled": bool(OPENAI_API_KEY), "model": OPENAI_MODEL, "products": len(KB["products"]),
             "cache": CACHE.enabled,
-            "kb_generated_at": KB.get("generated_at"), "prompt_version": PROMPT_VERSION}
+            "kb_generated_at": KB.get("generated_at"), "prompt_version": PROMPT_VERSION,
+            "context": "отбор по запросу" if CONTEXT_SELECT else "весь каталог", "index_version": INDEX_VERSION}
 
 
 class Msg(BaseModel):
@@ -300,9 +324,14 @@ async def chat(body: ChatIn, request: Request):
     if body.messages[-1].role != "user":
         raise HTTPException(400, "Последнее сообщение должно быть от врача")
 
-    msgs = [m.model_dump() for m in body.messages]
     user = current_user(request)
-    system_prompt, dtag = current_prompt()
+    # История диалога хранится на сервере (по владельцу и id диалога): страница шлёт хвост, сервер достраивает целиком.
+    stored = STORE.get_conversation(user, body.conversation_id) if body.conversation_id else None
+    msgs = merge_history(stored["messages"] if stored else None, [m.model_dump() for m in body.messages])
+    system_prompt, dtag, sel = current_prompt(msgs)
+    # В лог — только размеры и цели, без текста переписки (там могут быть медицинские данные).
+    log.info("context: карточек %d%s, разделов руководств %d, цели %s, промпт %d симв.", len(sel.cards),
+             " (весь каталог)" if sel.full else "", len(sel.guides), ",".join(sel.goals) or "-", len(system_prompt))
     key = CACHE.key(f"{CACHE_SCOPE}|d:{dtag}", msgs)
     conv_id = STORE.save_conversation(body.conversation_id, user, msgs, OPENAI_MODEL)
 
@@ -320,7 +349,7 @@ async def chat(body: ChatIn, request: Request):
         "model": OPENAI_MODEL,
         "stream": True,
         "max_tokens": MAX_TOKENS,
-        "messages": [{"role": SYSTEM_ROLE, "content": system_prompt}] + msgs,
+        "messages": [{"role": SYSTEM_ROLE, "content": system_prompt}] + trim_history(msgs, HISTORY_MAX_CHARS),
     }
     if OPENAI_REASONING:
         payload["reasoning_effort"] = OPENAI_REASONING
@@ -445,9 +474,8 @@ async def safety_check(text: str) -> str:
 
 @app.get("/api/admin/directives")
 def directives_list(admin: str = Depends(require_admin)):
-    prompt, _ = current_prompt()
     return {"directives": STORE.directives(), "log": STORE.log(),
-            "prompt_tail": prompt[len(SYSTEM_PROMPT):], "base_rules": SYSTEM_PROMPT.split("КАТАЛОГ VERBA")[0]}
+            "prompt_tail": directives_block(STORE.active_directives()), "base_rules": SYSTEM_PROMPT.split("КАТАЛОГ VERBA")[0]}
 
 
 @app.post("/api/admin/directives")

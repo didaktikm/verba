@@ -1,0 +1,379 @@
+"""Отбор контекста по БАД для запроса врача: чанки, детерминированный индекс, история.
+
+Без векторной базы и без RAG-агента. Всё считается правилами и словарями, поэтому
+один и тот же диалог всегда даёт один и тот же контекст (это важно для кэша ответов
+и для воспроизводимости проверок).
+
+Чанки:
+  * карточка БАД = один чанк (поля карточки + заметки по безопасности по артикулу);
+  * руководства из guides.json режутся по заголовкам ## / ###, таблица стандартизации — по строкам (цель = строка).
+
+Индекс (build_index): артикул -> чанк, бренд -> чанки, цель -> чанки, раздел руководства -> чанк.
+
+Контекст запроса (select):
+  1. весь диалог: все сообщения врача + артикулы из прошлых ответов ассистента (история диалога);
+  2. артикулы и названия позиций, упомянутые в тексте -> их карточки;
+  3. бренд, упомянутый в тексте -> все карточки бренда;
+  4. цели (сон, ЖКТ, вес, суставы, ...) по словарю GOALS -> карточки этих целей и разделы руководств;
+  5. если ничего не нашлось или запрос про весь ассортимент -> весь каталог, как раньше.
+
+Заметки по безопасности (safety_notes.json) не ищутся: они приклеены к карточке по артикулу в коде,
+поэтому попадают в контекст вместе с любой отобранной карточкой.
+
+Системный промпт = правила + краткий перечень ВСЕХ позиций (строка на позицию, неизменная часть,
+кэшируется у провайдера) + подробные карточки отобранных позиций + разделы руководств.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .prompt import CONTEXT_RULE, FINAL_CHECK, SYSTEM_RULES, product_block
+
+# Меняйте при правке словарей и правил отбора: входит в ключ кэша ответов.
+INDEX_VERSION = "2026-12-13.1"
+
+
+def norm(s: str) -> str:
+    s = (s or "").lower().replace("ё", "е")
+    # кириллические «в12», «д3», «к2», «с» в названиях витаминов -> латиница, как в карточках
+    s = re.sub(r"(?<![а-яa-z])в(?=\s?(?:12|6|1|2|-?50)\b)", "b", s)
+    s = re.sub(r"(?<![а-яa-z])д(?=\s?3\b)", "d", s)
+    s = re.sub(r"(?<![а-яa-z])к(?=\s?2\b)", "k", s)
+    s = re.sub(r"(?<![а-яa-z])q\s?10|(?<![а-яa-z])ку\s?10|коэнзим|убихинол", " q10 ", s)
+    s = re.sub(r"\b([bdk])\s(\d)", r"\1\2", s)
+    return s
+
+
+# Цели: (ключ, название, что ищем в тексте врача, что ищем в карточке).
+# Карточка относится к цели по названию (главное действующее вещество) и полю «Цели заезда» (стандарт VERBA).
+# Состав и показания не смотрим: там длинные списки, и почти каждая позиция попала бы во все цели.
+GOALS: list[tuple[str, str, str, str]] = [
+    ("sleep", "Сон",
+     r"\bсон\b|\bсна\b|\bсну\b|бессонниц|инсомни|засып|пробужден|просыпа|плохо спит|нарушени[ея] сна|мелатонин",
+     r"качества сна|\bсон\b|\bсна\b|засып|магни|magnesium|глицин|теанин|5-htp|гамк|gaba|аминомасл|мелис|инозитол"),
+    ("stress", "Стресс и ментальное здоровье",
+     r"стресс|тревог|тревожн|депресс|выгоран|ментальн|раздражит|эмоцион|астени|паническ|нервн|психоэмоц|"
+     r"сертралин|эсциталопрам|флуоксетин|пароксетин|венлафаксин|дулоксетин|амитриптилин|антидепресс|сиозс|снизс",
+     r"стресс|тревож|магни|magnesium|глицин|теанин|5-htp|гамк|gaba|аминомасл|родиол|тирозин|инозитол|b-50|b-complex|b-комплекс|аминокисл"),
+    ("gut", "Пищеварение и детокс",
+     r"жкт|пищевар|кишечн|запор|диаре|стул|вздут|метеориз|срк|гастрит|гэрб|изжог|дисбиоз|микробиом|сибр|"
+     r"антибиотик|панкреат|ферментн|желч|жкб|холецист|печен|нажбп|мажбп|стеатоз|гепат|детокс|дивертикул|"
+     r"язв|хеликобакт|h\.?\s?pylori|ипп|омепразол|эзомепразол|пантопразол|рабепразол",
+     r"пищевар|кишечн|микробиом|пробиот|метабиот|бифидо|лакто|фермент|клетчат|волокн|пребиот|артишок|папай|глютамин|"
+     r"куркум|печен|желч|дайго|daigo|om-x|клинокол|колонбаланс|конфицим|долоцим|оптифайбер|optifibre|детокс"),
+    ("weight", "Снижение веса и метаболизм",
+     r"вес[ау]?\b|похуд|ожирен|избыточн|талии|инсулинорез|homa|сахарн|\bсд\b|сд ?2|диабет|глюкоз|hba1c|гликир|"
+     r"преддиабет|метаболическ|метформин|инсулин|гипергликем",
+     r"снижение веса|метабол|хром|омега|альфа-липо|диафит|age breaker|эйдж брейкер|глюкоз|инсулин|углевод"),
+    ("cardio", "Сердце, сосуды, липиды",
+     r"лпнп|холестер|дислипид|липид|триглицер|атероскл|ибс|инфаркт|инсульт|\bаг\b|гипертон|давлени|сердц|кардио|"
+     r"аритми|фибрилляц|\bфп\b|статин|аторвастатин|розувастатин|варфарин|антикоагул|апиксабан|ривароксабан|"
+     r"дабигатран|клопидогрел|аспирин|ацетилсалицил",
+     r"омега|липид|армолипид|q10|таурин|сердеч|сосуд|холестер|ресвератрол|магни"),
+    ("energy", "Энергия, усталость, дефициты",
+     r"устал|утомл|энерги|слабост|астени|сонлив|анеми|ферритин|желез|гемоглоб|\bb12\b|фолат|фолиев|"
+     r"витамин[а-я]* d|\bd3?\b|25\(oh\)|дефицит|веган|вегетар",
+     r"энерги|желез|b12|b-50|b-complex|b-комплекс|фолат|метафолин|метилфолат|q10|витамин d|d3|тирозин|аминокисл|бонап|bone-up"),
+    ("joints", "Суставы, кости, боль (ОДА)",
+     r"сустав|артроз|остеоартр|артрит|подагр|\bода\b|позвоночн|спин[аеуы]|поясниц|остеохондр|болевой|боль в (?:спин|колен|шее|поясниц|сустав)|"
+     r"остеопор|остеопен|"
+     r"денситометр|перелом|кост[ьи]|связк|сухожил|мышц",
+     r"\bода\b|сустав|хрящ|коллаген|глюкозамин|хондроит|босвелл|артро|msm|мсм|метилсульфонил|кальци|остео|бонап|bone-up|"
+     r"\bk2\b|витамин k2|d3|омега"),
+    ("antiox", "Антиоксиданты, долголетие, чек-ап",
+     r"антиоксид|долголет|anti-?age|старен|чек-?ап|оксидат|курени|курит",
+     r"антиоксид|глутатион|астаксант|q10|ресвератрол|селен|альфа-липо|куркум|витамин c|витамин е|витамин e|эстер-с|гранат"),
+    ("skin", "Кожа, волосы, косметология",
+     r"кож[аиеу]|волос|ногт|косметол|морщин|акне|угр|дерматит|псориаз|verbaskin|выпадени",
+     r"кож|волос|ногт|косметол|коллаген|гиалурон|астаксант|цинк|биотин"),
+    ("women", "Женское здоровье",
+     r"менопауз|климакт|перименопауз|прилив|\bцикл|пмс|предменструал|женск|гинеколог|мастопат|спкя|поликистоз|"
+     r"беремен|лактац|кормит|грудн[оы]м вскармл|зачат|эко\b|фертильн|контрацепт|гзт|мзгт|эндометриоз|миома",
+     r"женск|примул|агнубаланс|нутрифем|фолат|метафолин|метилфолат|изофлавон|инозитол|гранат|желез"),
+    ("men", "Мужское здоровье",
+     r"простат|дгпж|аденом|эректил|потенц|тестостерон|мужск|андроген|пса\b|фертильн|сперм",
+     r"мужск|сереноа|простат|цинк|аргинин"),
+    ("immune", "Иммунитет",
+     r"иммун|орви|простуд|инфекц|герпес|частые болезни|грипп",
+     r"иммун|витамин c|эстер-с|цинк|d3|селен"),
+    ("thyroid", "Щитовидная железа",
+     r"щитовидн|\bаит\b|тиреоид|хашимото|гипотиреоз|гипертиреоз|тиреотокс|узлов|эутирокс|левотироксин|л-тироксин|ттг",
+     r"селен|йод|тирозин|цинк|желез"),
+]
+GOAL_TITLES = {k: t for k, t, _, _ in GOALS}
+_GOAL_Q = [(k, re.compile(q)) for k, _, q, _ in GOALS]
+_GOAL_P = [(k, re.compile(p)) for k, _, _, p in GOALS]
+
+# Запросы про весь ассортимент: отдаём весь каталог.
+WHOLE_CATALOG = re.compile(r"весь (?:каталог|ассортимент|список)|все позиции|всё, что есть|все бад|полный (?:список|перечень|каталог)|"
+                           r"какие бад есть|что есть в (?:каталоге|ассортименте)")
+# Руководство про порядок оформления листа назначения подставляем только по прямому вопросу.
+PROCESS_Q = re.compile(r"лист назначени|алгоритм назначени|оформ|бэк-офис|менеджер")
+
+BRAND_ALIASES = {
+    "VERBAVITA": r"verbavita|верба ?вита|вербавита",
+    "NOW Foods": r"\bnow\b|нау ?фудс",
+    "Biogena": r"biogena|биоген",
+    "Jarrow Formulas": r"jarrow|джарроу",
+    "Solgar": r"solgar|солгар",
+    "NFO": r"\bnfo\b",
+    "KWC": r"\bkwc\b",
+    "Fine Japan": r"fine japan|файн джапан",
+    "Dr. OHHIRA": r"ohhira|охира",
+    "Liposomal Vitamins (LV)": r"liposomal vitamins|липосомал вит",
+    "L'VIT": r"l'?vit\b",
+    "Daigo": r"daigo|дайго|tamotsu|тамоцу",
+}
+
+# Слова названий, по которым позицию не узнать (общие для многих позиций).
+GENERIC = set("""витамин витамины формула комплекс complex капсулы капс таблетки табл плюс липосомальный липосомальная
+липосомальное мг мкг ме шт кап порошок саше стиков стик мл флакон флаконов голд gold форте forte жевательных пастилки
+для с и в на по экстракт растительный двойная концентрация день капли таблетках жидкость гел мягкие""".split())
+
+
+@dataclass
+class Chunk:
+    id: str
+    kind: str              # card | guide
+    title: str
+    text: str
+    sku: str = ""
+    brand: str = ""
+    goals: tuple[str, ...] = ()
+    section: str = ""
+
+
+@dataclass
+class Index:
+    cards: list[Chunk]                     # в порядке каталога
+    guides: list[Chunk]
+    by_sku: dict[str, Chunk] = field(default_factory=dict)
+    by_brand: dict[str, list[Chunk]] = field(default_factory=dict)
+    by_goal: dict[str, list[Chunk]] = field(default_factory=dict)
+    names: list[tuple[Chunk, list[str]]] = field(default_factory=list)  # чанк -> основы слов названия
+    catalog_list: str = ""                 # краткий перечень всех позиций
+
+    def stats(self) -> dict:
+        return {"cards": len(self.cards), "guides": len(self.guides), "brands": len(self.by_brand),
+                "goals": {k: sum(1 for c in v if c.kind == "card") for k, v in self.by_goal.items()}}
+
+
+def _stem(w: str) -> str:
+    return w if len(w) <= 4 or any(ch.isdigit() for ch in w) else w[:max(4, len(w) - 2)]
+
+
+def _name_stems(p: dict) -> list[str]:
+    title = norm(p.get("title", ""))
+    title = re.sub(r"№\s?\d+|\d+\s?(?:мг|мкг|ме|мл|г|капс\.?|табл\.?)\b|\d+\s?×\s?\d+", " ", title)
+    words = re.findall(r"[a-zа-я0-9][a-zа-я0-9\-]*", title)
+    brand_words = set(re.findall(r"[a-zа-я]+", norm(p.get("brand", ""))))
+    out = []
+    for w in words:
+        w = w.strip("-")
+        if w in GENERIC or w in brand_words or len(w) < 3 and not re.match(r"^[bdkq]\d", w):
+            continue
+        if w.isdigit():
+            continue
+        out.append(_stem(w))
+    return out
+
+
+def parse_guides(data: dict | None) -> list[Chunk]:
+    """Руководства -> чанки по заголовкам; таблица стандартизации -> строка на цель."""
+    chunks: list[Chunk] = []
+    for f in (data or {}).get("files", []):
+        name, text = f["name"], f["text"]
+        if name == "po-celyam.md":
+            continue  # указатель собран из поля «Цели заезда» карточек: дублирует карточки
+        doc_title = (re.search(r"^# (.+)$", text, re.M) or [None, name])[1].strip()
+        if name == "standartizaciya-po-celyam.md":
+            lines = text.splitlines()
+            head = [ln for ln in lines if ln.startswith("|")][:2]
+            note = ("Документ 2023 года: часть названных продуктов отсутствует в текущем каталоге. "
+                    "Рекомендовать только позиции из каталога ниже.")
+            for ln in lines:
+                if not ln.startswith("|") or ln in head:
+                    continue
+                goal_name = ln.strip("|").split("|")[0].strip()
+                goals = tuple(k for k, rx in _GOAL_Q if rx.search(norm(goal_name)))
+                chunks.append(Chunk(id=f"{name}#{goal_name}", kind="guide", title=doc_title, section=goal_name,
+                                    goals=goals, text=f"{note}\n" + "\n".join(head + [ln])))
+            continue
+        parts = re.split(r"^(#{2,3} .+)$", text, flags=re.M)
+        intro = parts[0].split("\n", 1)[1].strip() if "\n" in parts[0] else ""
+        sections = [("Вступление", intro)] if intro else []
+        sections += [(parts[i].lstrip("#").strip(), parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2)]
+        for sec, body in sections:
+            if not body:
+                continue
+            if name.startswith("algoritm"):
+                goals = ("process",)
+            else:
+                goals = tuple(k for k, rx in _GOAL_P if rx.search(norm(doc_title + " " + sec + " " + body)))
+                if name.startswith("probiotiki"):
+                    goals = ("gut",)
+            chunks.append(Chunk(id=f"{name}#{sec}", kind="guide", title=doc_title, section=sec, goals=goals, text=body))
+    return chunks
+
+
+def catalog_line(p: dict) -> str:
+    sku = p.get("sku") or "без артикула"
+    form = re.split(r"[;(]", p.get("form") or "")[0].strip()
+    goals = "; ".join(re.sub(r"\s*\(.*$", "", g).strip() for g in (p.get("goals") or "").split(";") if g.strip())
+    line = f"- {sku} · {p.get('title', '')}"
+    if form:
+        line += f" · {form}"
+    if goals:
+        line += f" · цели: {goals}"
+    return line
+
+
+def build_index(products: list[dict], safety: dict | None = None, guides: dict | None = None) -> Index:
+    cards = []
+    for p in products:
+        text = product_block(p, safety)
+        hay = norm(" ".join([p.get("title", ""), p.get("official_name", ""), p.get("goals", "")]))
+        goals = tuple(k for k, rx in _GOAL_P if rx.search(hay))
+        header = f"### {p.get('brand', '')} | {p.get('sku') or 'без артикула'} | {p.get('title', '')}"
+        cards.append(Chunk(id=p.get("id") or p.get("sku") or p.get("title", ""), kind="card", title=p.get("title", ""),
+                           text=f"{header}\n{text}", sku=p.get("sku", ""), brand=p.get("brand", ""), goals=goals,
+                           section="Карточка"))
+    idx = Index(cards=cards, guides=parse_guides(guides))
+    for c in cards:
+        if c.sku:
+            idx.by_sku[c.sku] = c
+        idx.by_brand.setdefault(c.brand, []).append(c)
+    for c in cards + idx.guides:
+        for g in c.goals:
+            idx.by_goal.setdefault(g, []).append(c)
+    idx.names = [(c, _name_stems(p)) for c, p in zip(cards, products)]
+    idx.catalog_list = "\n".join(catalog_line(p) for p in products)
+    return idx
+
+
+@dataclass
+class Selection:
+    cards: list[Chunk]
+    guides: list[Chunk]
+    goals: list[str]
+    reasons: dict[str, str]     # id карточки -> почему попала (для отладки и тестов)
+    full: bool                  # весь каталог (ничего не нашли или спросили про весь ассортимент)
+
+
+SKU_RX = re.compile(r"\b\d{5,11}\b")
+
+
+def select(idx: Index, messages: list[dict]) -> Selection:
+    """Детерминированный отбор карточек и разделов руководств по всему диалогу."""
+    user_text = norm("\n".join(m["content"] for m in messages if m["role"] == "user"))
+    bot_text = "\n".join(m["content"] for m in messages if m["role"] == "assistant")
+    picked: dict[str, str] = {}
+
+    def add(c: Chunk, why: str):
+        picked.setdefault(c.id, why)
+
+    # 1. Артикулы: из вопросов врача и из прошлых ответов ассистента (история диалога).
+    for sku in SKU_RX.findall(user_text):
+        if sku in idx.by_sku:
+            add(idx.by_sku[sku], "артикул в запросе")
+    for sku in SKU_RX.findall(bot_text):
+        if sku in idx.by_sku:
+            add(idx.by_sku[sku], "в прошлом ответе")
+    # 2. Названия позиций.
+    words = set(re.findall(r"[a-zа-я0-9][a-zа-я0-9\-]*", user_text))
+    for c, stems in idx.names:
+        if any(any(w.startswith(s) for w in words) for s in stems):
+            add(c, "название в запросе")
+    # 3. Бренды.
+    for brand, rx in BRAND_ALIASES.items():
+        if re.search(rx, user_text):
+            for c in idx.by_brand.get(brand, []):
+                add(c, f"бренд {brand}")
+    # 4. Цели.
+    goals = [k for k, rx in _GOAL_Q if rx.search(user_text)]
+    for g in goals:
+        for c in idx.by_goal.get(g, []):
+            if c.kind == "card":
+                add(c, f"цель: {GOAL_TITLES[g]}")
+
+    full = not picked or bool(WHOLE_CATALOG.search(user_text))
+    cards = idx.cards if full else [c for c in idx.cards if c.id in picked]
+    reasons = {c.id: picked.get(c.id, "весь каталог") for c in cards}
+    want = set(goals) | ({"process"} if PROCESS_Q.search(user_text) else set())
+    guides = [g for g in idx.guides if want & set(g.goals)]
+    return Selection(cards=cards, guides=guides, goals=goals, reasons=reasons, full=full)
+
+
+
+
+def base_prompt(idx: Index) -> str:
+    """Неизменная часть системного промпта: правила + перечень всех позиций. Кэшируется у провайдера."""
+    return (f"{SYSTEM_RULES}{CONTEXT_RULE}\n\nКАТАЛОГ VERBA ({len(idx.cards)} позиций)\n\n"
+            f"ПЕРЕЧЕНЬ ВСЕХ ПОЗИЦИЙ:\n{idx.catalog_list}")
+
+
+def build_prompt(idx: Index, sel: Selection) -> str:
+    head = "все позиции каталога" if sel.full else f"{len(sel.cards)} из {len(idx.cards)}, отобраны по запросу"
+    parts = [base_prompt(idx), f"\n\nПОДРОБНЫЕ КАРТОЧКИ ({head}):\n\n" + "\n\n---\n\n".join(c.text for c in sel.cards)]
+    if sel.guides:
+        parts.append("\n\nРУКОВОДСТВА VERBA (разделы по целям запроса):\n\n" + "\n\n---\n\n".join(
+            f"### {g.title} — {g.section}\n{g.text}" for g in sel.guides))
+    parts.append(FINAL_CHECK)
+    return "".join(parts)
+
+
+def trim_history(messages: list[dict], max_chars: int) -> list[dict]:
+    """История для модели: первое сообщение врача (описание пациента) + последние реплики в пределах бюджета.
+
+    Отбор карточек смотрит на весь диалог (select), а модели уходит только то, что влезает в бюджет.
+    """
+    if max_chars <= 0 or sum(len(m["content"]) for m in messages) <= max_chars:
+        return messages
+    first = next((i for i, m in enumerate(messages) if m["role"] == "user"), 0)
+    kept, used = [], len(messages[first]["content"])
+    for i in range(len(messages) - 1, first, -1):
+        n = len(messages[i]["content"])
+        if kept and used + n > max_chars:
+            break
+        kept.append(i)
+        used += n
+    kept = sorted(kept)
+    out = [messages[first]]
+    # роли должны чередоваться: если после первого сообщения врача снова идёт врач, вставляем пометку
+    if kept and messages[kept[0]]["role"] == "user":
+        out.append({"role": "assistant", "content": "(предыдущие реплики диалога опущены для краткости)"})
+    return out + [messages[i] for i in kept]
+
+
+def merge_history(stored: list[dict] | None, sent: list[dict]) -> list[dict]:
+    """Полная история диалога: сохранённая на сервере + новое сообщение врача.
+
+    Страница присылает только последние 12 реплик. Раньше сервер сохранял ровно их, и в длинном диалоге
+    терялось первое сообщение с описанием пациента. Теперь, если присланное продолжает сохранённый диалог
+    (сохранённое кончается присланными репликами без последней), берём сохранённое целиком + новую реплику.
+    Повтор ответа (страница убрала последний ответ ассистента и прислала тот же вопрос) тоже узнаём.
+    Иначе (новый диалог, чужой или неизвестный id) — то, что прислала страница.
+    """
+    if not stored or not sent:
+        return sent
+    head, last = sent[:-1], sent[-1]
+
+    def ends_with(seq: list[dict], tail: list[dict]) -> bool:
+        return len(tail) <= len(seq) and all(
+            a["role"] == b["role"] and a["content"] == b["content"] for a, b in zip(seq[len(seq) - len(tail):], tail))
+
+    if stored[-1]["role"] == "assistant" and ends_with(stored[:-1], sent):  # повтор последнего ответа
+        return stored[:-1]
+    if head and ends_with(stored, head):
+        return stored + [last]
+    return sent
+
+
+def load_guides(path) -> dict | None:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None

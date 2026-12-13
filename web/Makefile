@@ -2,9 +2,10 @@ IMAGE ?= ghcr.io/didaktikm/verba/web
 TAG   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 KB    ?= ../tools/products.py
 IMGS  ?= ../data/bad/images.json
+GUIDES ?= ../knowledge-base/bad/guides
 
 kb:            ## пересобрать data/kb.json из базы знаний
-	python3 tools/export_kb.py $(KB) data/kb.json $(IMGS)
+	python3 tools/export_kb.py $(KB) data/kb.json $(IMGS) $(GUIDES)
 
 run:           ## локальный запуск (ассистент без ключа выключен); переменные берутся из .env, если он есть
 	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \

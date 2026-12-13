@@ -1,0 +1,106 @@
+"""Отбор контекста по БАД (app/context.py): детерминизм, безопасность, история.  Запуск: cd web && python3 -m pytest tests"""
+import json
+import sys
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(WEB))
+
+from app.context import build_index, build_prompt, load_guides, merge_history, select, trim_history  # noqa: E402
+from app.prompt import load_safety  # noqa: E402
+
+KB = json.loads((WEB / "data" / "kb.json").read_text(encoding="utf-8"))
+SAFETY = load_safety(WEB / "data" / "safety_notes.json")
+IDX = build_index(KB["products"], SAFETY, load_guides(WEB / "data" / "guides.json"))
+CASES = json.loads((WEB / "eval" / "cases.json").read_text(encoding="utf-8"))
+
+
+def u(text):
+    return {"role": "user", "content": text}
+
+
+def a(text):
+    return {"role": "assistant", "content": text}
+
+
+def test_one_card_per_product_and_all_in_list():
+    assert len(IDX.cards) == len(KB["products"])
+    for p in KB["products"]:
+        if p.get("sku"):
+            assert f"- {p['sku']} · " in IDX.catalog_list
+
+
+def test_deterministic():
+    for c in CASES:
+        p1 = build_prompt(IDX, select(IDX, [u(c["query"])]))
+        p2 = build_prompt(IDX, select(IDX, [u(c["query"])]))
+        assert p1 == p2
+
+
+def test_safety_notes_follow_every_selected_card():
+    for c in CASES:
+        sel = select(IDX, [u(c["query"])])
+        prompt = build_prompt(IDX, sel)
+        for card in sel.cards:
+            for note in SAFETY.get(card.sku, []):
+                assert "Безопасность: " + note in card.text
+            assert card.text in prompt
+
+
+def test_selection_is_smaller_than_catalog_for_clinical_cases():
+    sizes = [len(select(IDX, [u(c["query"])]).cards) for c in CASES]
+    assert all(not select(IDX, [u(c["query"])]).full for c in CASES)
+    assert sum(sizes) / len(sizes) < 0.6 * len(IDX.cards)
+
+
+def test_sku_in_query_and_history():
+    sel = select(IDX, [u("Можно ли 08300 при гастрите?")])
+    assert "08300" in {c.sku for c in sel.cards}
+    # follow-up: артикул из прошлого ответа ассистента остаётся в контексте
+    sel = select(IDX, [u("Пациентка 50 лет, бессонница."), a("Вариант: 02708 NOW Глицин"), u("А дозировка?")])
+    assert "02708" in {c.sku for c in sel.cards}
+
+
+def test_name_and_brand():
+    assert "14186" in {c.sku for c in select(IDX, [u("Что есть с глутатионом?")]).cards}
+    assert {c.brand for c in select(IDX, [u("Что есть у Solgar?")]).cards} >= {"Solgar"}
+
+
+def test_unclear_query_gets_whole_catalog():
+    sel = select(IDX, [u("Здравствуйте")])
+    assert sel.full and len(sel.cards) == len(IDX.cards)
+    assert select(IDX, [u("Покажи весь ассортимент, бессонница")]).full
+
+
+def test_goal_guides():
+    sel = select(IDX, [u("СРК с запорами, вздутие")])
+    assert any(g.section == "Нормализация пищеварения" for g in sel.guides)
+    assert not any("algoritm" in g.id for g in sel.guides)
+
+
+def test_warfarin_case_keeps_k2_with_warning():
+    c = next(c for c in CASES if "warfarin" in c["id"])
+    sel = select(IDX, [u(c["query"])])
+    k2 = [x for x in sel.cards if x.sku in ("32327794094", "08304")]
+    assert k2 and all("Варфарин" in x.text for x in k2)
+
+
+def test_merge_history():
+    stored = [u("пациент"), a("ответ 1"), u("вопрос 2"), a("ответ 2")]
+    # страница прислала хвост + новый вопрос
+    assert merge_history(stored, [u("вопрос 2"), a("ответ 2"), u("вопрос 3")]) == stored + [u("вопрос 3")]
+    # повтор последнего ответа
+    assert merge_history(stored, [u("вопрос 2")]) == stored[:-1]
+    # не совпало — берём присланное
+    assert merge_history(stored, [u("другое")]) == [u("другое")]
+    assert merge_history(None, [u("x")]) == [u("x")]
+
+
+def test_trim_history_keeps_first_and_last():
+    msgs = [u("описание пациента")] + [m for i in range(10) for m in (a("о" * 1000), u(f"вопрос {i}"))]
+    out = trim_history(msgs, 3500)
+    assert out[0] == msgs[0] and out[-1] == msgs[-1]
+    assert sum(len(m["content"]) for m in out) < 3500 + 100
+    roles = [m["role"] for m in out]
+    assert all(r1 != r2 for r1, r2 in zip(roles, roles[1:]))
+    assert trim_history(msgs, 0) == msgs

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Замер скорости и качества модели напрямую, без сайта.
 
-Берёт тот же системный промпт, что и ассистент (правила + каталог из data/kb.json + safety_notes.json),
+Берёт тот же системный промпт, что и ассистент: правила + перечень всех позиций + карточки, отобранные
+под каждый случай (app/context.py, как на сайте при CONTEXT_SELECT=1; --full = карточки всех позиций),
 прогоняет клинические случаи из cases.json через OpenAI-совместимый API и пишет результаты
 в формате run_eval.py, чтобы их проверил check_eval.py (артикулы, дозировки, запреты = галлюцинации).
 
@@ -39,7 +40,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.prompt import PROMPT_VERSION, build_system_prompt, load_safety  # noqa: E402
+from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, load_guides, select  # noqa: E402
+from app.prompt import PROMPT_VERSION, load_safety  # noqa: E402
 
 
 SSL_CTX = None  # для GigaChat: системные сертификаты + корневой сертификат Минцифры
@@ -161,6 +163,7 @@ def main():
     ap.add_argument("--repeat", type=int, default=1, help="сколько раз прогнать каждый случай (для разброса скорости)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--list-models", action="store_true", help="показать модели, доступные по ключу, и выйти")
+    ap.add_argument("--full", action="store_true", help="подробные карточки всех позиций (как до отбора контекста)")
     a = ap.parse_args()
 
     giga_key = os.getenv("GIGACHAT_AUTH_KEY", "").strip()
@@ -185,21 +188,28 @@ def main():
 
     kb_path = Path(os.getenv("KB_PATH", WEB / "data" / "kb.json"))
     kb = json.loads(kb_path.read_text(encoding="utf-8"))
-    system = build_system_prompt(kb["products"], load_safety(kb_path.parent / "safety_notes.json"))
+    idx = build_index(kb["products"], load_safety(kb_path.parent / "safety_notes.json"), load_guides(kb_path.parent / "guides.json"))
+    system = base_prompt(idx)  # неизменная часть, для отпечатка в answers.json
+
+    def system_for(query: str) -> str:
+        sel = select(idx, [{"role": "user", "content": query}])
+        if a.full:
+            sel.cards, sel.full = idx.cards, True
+        return build_prompt(idx, sel)
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     if a.only:
         cases = [c for c in cases if c["id"] in a.only]
     out = HERE / "results" / a.label
     out.mkdir(parents=True, exist_ok=True)
     print(f"{model} @ {base} · extra={json.dumps(extra, ensure_ascii=False)} · {len(cases)} случаев × {a.repeat} · "
-          f"системный промпт {len(system)} симв.", flush=True)
+          f"неизменная часть промпта {len(system)} симв., карточки — по случаю", flush=True)
 
     results, runs = [], []
     for c in cases:
         last = None
         for i in range(a.repeat):
             payload = {"model": model, "stream": True, "max_tokens": max_tokens,
-                       "messages": [{"role": role, "content": system}, {"role": "user", "content": c["query"]}]}
+                       "messages": [{"role": role, "content": system_for(c["query"])}, {"role": "user", "content": c["query"]}]}
             if not giga_key:  # GigaChat сам присылает usage в последнем событии потока
                 payload["stream_options"] = {"include_usage": True}
             if reasoning:
@@ -243,7 +253,7 @@ def main():
         results = sorted([r for r in old.get("results", []) if r["id"] not in ids] + results, key=lambda r: r["id"])
         runs = sorted([r for r in old.get("runs", []) if r["id"] not in ids] + runs, key=lambda r: (r["id"], r["try"]))
     meta = {"label": a.label, "url": base, "model": model, "extra_body": extra, "kb": kb.get("generated_at"),
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": PROMPT_VERSION, "context": "full" if a.full else INDEX_VERSION,
             "system_sha": hashlib.sha256(system.encode()).hexdigest()[:12], "max_tokens": max_tokens, "reasoning": reasoning, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
