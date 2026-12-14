@@ -236,3 +236,40 @@ def test_calcium_excluded_with_thiazide():
 def test_serenoa_excluded_with_finasteride():
     from app.context import exclusions_for
     assert "05965" in {c.sku for c, _ in exclusions_for(IDX, [u("Мужчина 66, ДГПЖ, принимает финастерид 5 мг")])}
+
+
+DRAFT_ANSWER = """### Кратко
+АрмоЛИПИД (10292) — после оценки риска врачом.
+### Варианты из каталога
+| АрмоЛИПИД (10292) | ЛПНП | 1 таблетка | — | после оценки риска врачом |
+### Черновик рекомендаций для пациента
+Черновик — требует проверки и подписи врача.
+
+1. **АрмоЛИПИД (10292)** — 1 таблетка в день, запивать водой.
+   - при затруднённом глотании можно разделить пополам
+2. **Омега-3 (06532)** — 1 капсула во время еды.
+3. Липид Баланс — по упаковке.
+
+Контроль липидограммы через 3 месяца.
+"""
+
+
+def test_clean_answer_removes_red_rice_from_draft_only():
+    from app.context import clean_answer, draft_guard
+    msgs = [u("Женщина 58, отказывается от статинов, ЛПНП 4,8")]
+    text, removed = clean_answer(DRAFT_ANSWER, draft_guard(IDX, msgs))
+    head, draft = text.split("### Черновик")
+    assert "10292" in head  # таблица и «Кратко» не тронуты
+    assert "10292" not in draft and "АрмоЛИПИД" not in draft and "Липид Баланс" not in draft
+    assert "разделить пополам" not in draft
+    assert "1. **Омега-3 (06532)**" in draft and "оценки сердечно-сосудистого риска" in draft
+    assert removed == ["10292", "08730"]
+
+
+def test_clean_answer_removes_excluded_for_patient():
+    from app.context import clean_answer, draft_guard
+    ans = "### Черновик рекомендаций для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
+    text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, принимает тадалафил")]))
+    assert "32327793949" not in text and "1. Цинк (08316)" in text and removed == ["32327793949"]
+    text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, ничего не принимает")]))
+    assert removed == [] and text == ans

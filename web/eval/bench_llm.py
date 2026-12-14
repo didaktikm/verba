@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.context import INDEX_VERSION, base_prompt, build_index, build_prompt, full_base_prompt, load_rules, load_guides, select  # noqa: E402
+from app.context import INDEX_VERSION, clean_answer, draft_guard, base_prompt, build_index, build_prompt, full_base_prompt, load_rules, load_guides, select  # noqa: E402
 from app.prompt import PROMPT_VERSION, load_safety  # noqa: E402
 
 
@@ -243,7 +243,13 @@ def main():
                   f"{fmt(tps)} ток/с, finish={m['finish']}{' ОШИБКА ' + err if err else ''}", flush=True)
             last = (m, err)
         m, err = last
-        results.append({"id": c["id"], "seconds": round(m["total"], 1), "error": err, "answer": m["answer"]})
+        # Как на сайте: черновик для пациента чистит код (app/context.py clean_answer); сырой ответ — в raw_answer.
+        answer, removed = clean_answer(m["answer"], draft_guard(idx, [{"role": "user", "content": c["query"]}]))
+        if removed:
+            print(f"  черновик: убрано {', '.join(removed)}", flush=True)
+        m = {**m, "answer": answer}
+        results.append({"id": c["id"], "seconds": round(m["total"], 1), "error": err, "answer": answer,
+                        "draft_removed": removed, **({"raw_answer": last[0]["answer"]} if removed else {})})
         (out / f"{c['id']}.md").write_text(f"# {c['title']}\n\n**Запрос:** {c['query']}\n\n---\n\n{m['answer']}\n", encoding="utf-8")
 
     prev = out / "answers.json"

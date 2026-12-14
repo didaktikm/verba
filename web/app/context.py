@@ -557,3 +557,88 @@ def load_guides(path) -> dict | None:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+# ---------- Проверка черновика для пациента после ответа модели ----------
+# Решение Алды 14.12: код убирает из черновика позиции, которым там не место, а не только просит об этом промпт
+# (схема АрмоЛИПИДа попадала в черновик три прогона подряд, несмотря на правило).
+# Красный рис (монаколин K): в таблице — только «после оценки риска врачом», в черновике схемы нет (решение 13.12).
+NO_DRAFT = {"10292": ("армолипид", "armolipid"), "08730": ("липид баланс", "lipid balance")}
+NO_DRAFT_NOTE = ("- Препарат с красным ферментированным рисом: обсудить с врачом после оценки сердечно-сосудистого риска "
+                 "(SCORE2, липидограмма); самостоятельно не начинать.")
+DRAFT_HEAD = re.compile(r"^#+\s*Черновик", re.M)
+
+
+def draft_guard(idx: "Index", messages: list[dict]) -> dict[str, tuple[str, ...]]:
+    """Артикул -> признаки строки черновика, которую надо убрать: красный рис всегда, исключённые позиции — по пациенту."""
+    out = {sku: (sku,) + names for sku, names in NO_DRAFT.items()}
+    stems = {c.sku: s for c, s in idx.names}
+    for c, _ in exclusions_for(idx, messages):
+        if c.sku and c.sku not in out:
+            st = tuple(s for s in stems.get(c.sku, []) if len(s) >= 4)
+            out[c.sku] = (c.sku,) + ((" ".join(st),) if st else ())
+    return out
+
+
+def _line_hits(line: str, guard: dict[str, tuple[str, ...]]) -> set[str]:
+    t = norm(line)
+    hits = set()
+    for sku, keys in guard.items():
+        if re.search(rf"(?<!\d){re.escape(sku)}(?!\d)", line):
+            hits.add(sku)
+            continue
+        for k in keys[1:]:
+            if all(part in t for part in k.split()):
+                hits.add(sku)
+                break
+    return hits
+
+
+def clean_draft(draft: str, guard: dict[str, tuple[str, ...]]) -> tuple[str, list[str]]:
+    """Убирает из текста черновика строки (и вложенные под ними строки) с запрещёнными позициями.
+
+    Возвращает очищенный текст и список убранных артикулов. Вместо красного риса добавляется одна строка
+    «обсудить с врачом после оценки риска».
+    """
+    lines = draft.split("\n")
+    out, removed, skip_indent = [], [], None
+    for line in lines:
+        indent = len(line) - len(line.lstrip())
+        if skip_indent is not None:
+            if line.strip() and indent > skip_indent:
+                continue  # продолжение убранного пункта (вложенный список)
+            skip_indent = None
+        hits = _line_hits(line, guard)
+        if hits and line.strip() and not DRAFT_HEAD.match(line):
+            removed += sorted(hits)
+            skip_indent = indent
+            continue
+        out.append(line)
+    if removed:  # перенумеровать пункты верхнего уровня: «1., 3.» -> «1., 2.»
+        n = 0
+        for i, line in enumerate(out):
+            m = re.match(r"^(\d+)\.\s", line)
+            if m:
+                n += 1
+                out[i] = f"{n}." + line[m.end(1) + 1:]
+            elif line.strip() and not line.startswith((" ", "\t", "-", "*")) and n:
+                n = 0 if re.match(r"^#", line) else n
+    if set(removed) & set(NO_DRAFT):
+        # строка про красный рис — перед последней пустой строкой черновика
+        while out and not out[-1].strip():
+            out.pop()
+        out += [NO_DRAFT_NOTE, ""]
+    return "\n".join(out), list(dict.fromkeys(removed))
+
+
+def clean_answer(text: str, guard: dict[str, tuple[str, ...]]) -> tuple[str, list[str]]:
+    """Чистит раздел «Черновик…» в готовом ответе; остальные разделы не трогает."""
+    m = DRAFT_HEAD.search(text)
+    if not m:
+        return text, []
+    nxt = re.search(r"^#{1,3}\s", text[m.end():], re.M)
+    end = m.end() + nxt.start() if nxt else len(text)
+    head_end = text.find("\n", m.start())
+    head_end = end if head_end == -1 or head_end > end else head_end
+    body, removed = clean_draft(text[head_end:end], guard)
+    return text[:head_end] + body + text[end:], removed

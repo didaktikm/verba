@@ -45,7 +45,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .context import (INDEX_VERSION, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
+from .context import (DRAFT_HEAD, INDEX_VERSION, clean_answer, clean_draft, draft_guard, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
                       trim_history)
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
@@ -375,8 +375,34 @@ async def chat(body: ChatIn, request: Request):
         log.warning("llm %s: %s", upstream.status_code, text)
         raise HTTPException(502, f"Модель вернула ошибку {upstream.status_code}")
 
+    guard = draft_guard(INDEX, msgs)
+
     async def gen():
+        # Раздел «Черновик для пациента» не отдаётся сразу: он копится до конца ответа и чистится кодом
+        # (clean_draft: красный рис и исключённые этому пациенту позиции). Остальное идёт потоком построчно.
         usage, parts, finished = None, [], False
+        pending, draft, in_draft = "", [], False
+
+        def route(chunk: str):
+            nonlocal pending, in_draft
+            pending += chunk
+            out = []
+            while "\n" in pending:
+                line, pending = pending.split("\n", 1)
+                line += "\n"
+                if not in_draft and DRAFT_HEAD.match(line):
+                    in_draft = True
+                    out.append(line)  # заголовок показываем сразу
+                elif in_draft and re.match(r"^#{1,3}\s", line) and not DRAFT_HEAD.match(line):
+                    in_draft = False  # после черновика пошёл другой раздел
+                    body, _ = clean_draft("".join(draft), guard)
+                    draft.clear()
+                    out += [body, line]
+                elif in_draft:
+                    draft.append(line)
+                else:
+                    out.append(line)
+            return "".join(out)
         try:
             async for line in upstream.aiter_lines():
                 if not line.startswith("data:"):
@@ -395,15 +421,25 @@ async def chat(body: ChatIn, request: Request):
                     delta = (ch.get("delta") or {}).get("content")
                     if delta:
                         parts.append(delta)
-                        yield delta
+                        ready = route(delta)
+                        if ready:
+                            yield ready
                     if ch.get("finish_reason") in ("stop", "length"):
                         finished = True
+            tail = route("\n") if pending else ""
+            if draft:
+                body, _ = clean_draft("".join(draft), guard)
+                tail += body
+            if tail:
+                yield tail.rstrip("\n") + "\n" if tail.strip() else tail
         finally:
             await upstream.aclose()
             await client.aclose()
             if usage:
                 log.info("chat usage: %s", usage)
-            answer = "".join(parts)
+            answer, removed = clean_answer("".join(parts), guard)
+            if removed:
+                log.info("draft guard: убрано из черновика %s", ",".join(removed))
             if answer.strip():
                 remember(answer)
             if finished and answer.strip():
