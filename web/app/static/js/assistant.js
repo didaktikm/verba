@@ -89,6 +89,9 @@
       <p class="stub-s small">Запросы и ответы сохраняются в истории слева и видны только вам.</p>
     </div>`;
 
+  // Автопрокрутка только если врач и так внизу: прокрутил вверх, чтобы читать, — ответ дописывается, страница стоит.
+  const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+
   function add(role, text) {
     $("#empty")?.remove();
     const el = document.createElement("div");
@@ -190,7 +193,9 @@
       for (;;) {
         const { value, done } = await reader.read(); if (done) break;
         acc += dec.decode(value, { stream: true });
-        body.innerHTML = md(acc); log.scrollTop = log.scrollHeight;
+        const stick = nearBottom();
+        body.innerHTML = md(acc);
+        if (stick) log.scrollTop = log.scrollHeight;
       }
       if (!acc.trim()) throw new Error("Пустой ответ модели");
       history.push({ role: "assistant", content: acc });
