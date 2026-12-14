@@ -108,11 +108,51 @@
     return "";
   }
 
+  // Печать: в окно печати уходит только ответ, в том же оформлении, что и PDF.
+  function printAnswer(bodyEl) {
+    if (!bodyEl) return;
+    const date = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+    const area = document.createElement("div");
+    area.id = "print-area";
+    area.innerHTML = `<header class="pr-head"><div class="pr-brand">VERBA</div><div class="pr-meta">Консультант · ${esc(date)}</div></header>` +
+      `<div class="pr-body">${bodyEl.innerHTML}</div>` +
+      `<footer class="pr-foot">Поддержка решения, а не назначение. Решение принимает врач. Внутренний сервис медицинского курорта VERBA.</footer>`;
+    const prevTitle = document.title;
+    document.title = `VERBA — ответ консультанта — ${date}`;
+    document.body.appendChild(area);
+    const done = () => { area.remove(); document.title = prevTitle; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+
+  // PDF собирает сервер из текста ответа: скачивается файл в один клик, текст в нём выделяется.
+  async function downloadPdf(b, text) {
+    const label = b.textContent;
+    b.disabled = true; b.textContent = "Готовлю…";
+    try {
+      const r = await fetch("/api/answer/pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Не удалось подготовить PDF");
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a");
+      a.href = url; a.download = `verba-otvet-${new Date().toLocaleDateString("sv-SE")}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      b.textContent = label;
+    } catch (e) {
+      b.textContent = e.message || "Ошибка";
+      setTimeout(() => { b.textContent = label; }, 3000);
+    } finally {
+      b.disabled = false;
+    }
+  }
+
   function addTools(el, getText, cached) {
     const t = document.createElement("div");
     t.className = "tools";
     const admin = window.VERBA_ME && window.VERBA_ME.admin;
     t.innerHTML = '<button class="btn ghost small" type="button" data-a="copy">Копировать</button>' +
+      '<button class="btn ghost small" type="button" data-a="pdf">Скачать PDF</button>' +
+      '<button class="btn ghost small" type="button" data-a="print">Печать</button>' +
       '<button class="btn ghost small" type="button" data-a="redo">Пересчитать</button>' +
       (admin ? '<button class="btn ghost small" type="button" data-a="teach">Поправить консультанта</button>' : "") +
       (cached ? '<span class="tag" title="Такой же запрос уже разбирался, ответ взят из сохранённых">из кэша</span>' : "");
@@ -120,6 +160,8 @@
     t.addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.a === "copy") { await navigator.clipboard.writeText(getText()); b.textContent = "Скопировано"; }
+      if (b.dataset.a === "pdf") downloadPdf(b, getText());
+      if (b.dataset.a === "print") printAnswer(el);
       if (b.dataset.a === "redo") {
         if (busy || el.parentElement !== log.lastElementChild) return;
         history.pop(); el.parentElement.remove(); ask(null, true);
