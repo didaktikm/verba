@@ -182,7 +182,7 @@ def main():
         list_models(base, key)
         return
     role = os.getenv("OPENAI_SYSTEM_ROLE", "system")
-    max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
+    max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "6000"))
     extra = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
     reasoning = os.getenv("OPENAI_REASONING", "").strip()
 

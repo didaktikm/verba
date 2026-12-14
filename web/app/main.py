@@ -7,7 +7,7 @@
   OPENAI_MODEL        по умолчанию jun/ext/gpt-6.2-sol
   OPENAI_REASONING    reasoning_effort (low|medium|high); пусто = не передавать
   OPENAI_SYSTEM_ROLE  system (по умолчанию) или developer (для моделей OpenAI)
-  OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 4000
+  OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 6000
   OPENAI_EXTRA_BODY   JSON, добавляется в каждый запрос к модели, например
                       {"thinking": {"type": "disabled"}} для DeepSeek
   OPENAI_STREAM_USAGE 1 = просить расход токенов в потоке (stream_options.include_usage)
@@ -62,7 +62,7 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "jun/ext/gpt-6.2-sol")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://agents.ai.atechlab.ru/v1").rstrip("/")
 OPENAI_REASONING = os.getenv("OPENAI_REASONING", "").strip()
 SYSTEM_ROLE = os.getenv("OPENAI_SYSTEM_ROLE", "system")
-MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
+MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "6000"))
 EXTRA_BODY = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
 if not isinstance(EXTRA_BODY, dict):
     raise SystemExit("OPENAI_EXTRA_BODY должен быть JSON-объектом")
