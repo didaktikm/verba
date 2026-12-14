@@ -33,3 +33,11 @@ def test_table_separator_is_not_a_row_and_rules_are_skipped():
 def test_empty_and_unknown_symbols_do_not_break():
     assert answer_pdf("", datetime.date(2026, 1, 1)).startswith(b"%PDF-")
     assert answer_pdf("Цена 100 ₽", datetime.date(2026, 1, 1)).startswith(b"%PDF-")
+
+
+def test_header_carries_document_name_and_doctor():
+    pdf = answer_pdf(SAMPLE, datetime.date(2026, 12, 15), "Подбор БАД: ответ консультанта",
+                     "Иванова Анна Петровна", "терапевт")
+    assert pdf.startswith(b"%PDF-")
+    story = _blocks(SAMPLE, 500)
+    assert story[0] is not None

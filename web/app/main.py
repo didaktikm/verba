@@ -48,7 +48,7 @@ from pydantic import BaseModel, Field
 from .cache import AnswerCache
 from .context import (DRAFT_HEAD, INDEX_VERSION, clean_answer, clean_draft, draft_guard, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
                       trim_history)
-from .pdf_answer import answer_pdf
+from .pdf_answer import DOC_TITLE, answer_pdf
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
 
@@ -461,7 +461,10 @@ async def answer_pdf_endpoint(payload: dict):
     if not text.strip():
         raise HTTPException(400, "Пустой ответ")
     today = datetime.date.today()
-    pdf = answer_pdf(text, today)
+    title = str(payload.get("title") or "").strip()[:120]
+    name = str(payload.get("doctor_name") or "").strip()[:120]
+    position = str(payload.get("doctor_position") or "").strip()[:160]
+    pdf = answer_pdf(text, today, title or DOC_TITLE, name, position)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="verba-otvet-{today:%Y-%m-%d}.pdf"'})
 

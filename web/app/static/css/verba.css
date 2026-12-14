@@ -560,3 +560,10 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
   .pr-body .tools, .pr-body .tag, .pr-body button { display: none !important; }
   .pr-foot { margin-top: 18pt; border-top: 1px solid var(--line); padding-top: 6pt; font-size: 8.5pt; color: var(--muted); }
 }
+
+/* Поля врача над чатом: ФИО и должность попадают в шапку документа */
+.doc-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.doc-meta-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-right: 4px; }
+.doc-meta .field { flex: 1 1 200px; font-size: 14px; padding: 9px 12px; }
+.pr-title { font-weight: 500; font-size: 17pt; color: var(--navy); margin: 0 0 4pt; letter-spacing: 0; }
+.pr-who { color: var(--muted); font-size: 9.5pt; margin: 0 0 12pt; }

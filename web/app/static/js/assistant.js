@@ -1,6 +1,14 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const log = $("#log"), input = $("#input"), send = $("#send");
+  // ФИО и должность врача для шапки документа; хранятся только в этом браузере.
+  const DOC_KEY = "verba.doc";
+  const docName = $("#doc-name"), docPos = $("#doc-pos");
+  const DEFAULT_POSITION = "Врач-терапевт, майер-терапевт";
+  try { const d = JSON.parse(localStorage.getItem(DOC_KEY) || "{}"); docName.value = d.name || ""; docPos.value = d.position || DEFAULT_POSITION; } catch (e) { docPos.value = DEFAULT_POSITION; }
+  const saveDoc = () => { try { localStorage.setItem(DOC_KEY, JSON.stringify({ name: docName.value, position: docPos.value })); } catch (e) {} };
+  docName.addEventListener("input", saveDoc); docPos.addEventListener("input", saveDoc);
+  const docFields = () => ({ doctor_name: docName.value.trim(), doctor_position: docPos.value.trim() });
   const history = []; // текущий диалог; на сервере он сохраняется в историю
   let busy = false, enabled = false;
 
@@ -114,11 +122,14 @@
     const date = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
     const area = document.createElement("div");
     area.id = "print-area";
-    area.innerHTML = `<header class="pr-head"><div class="pr-brand">VERBA</div><div class="pr-meta">Консультант · ${esc(date)}</div></header>` +
+    const f = docFields();
+    const who = [f.doctor_name, f.doctor_position, `Дата: ${date}`].filter(Boolean).join(" · ");
+    area.innerHTML = `<header class="pr-head"><div class="pr-brand">VERBA</div></header>` +
+      `<h1 class="pr-title">Рекомендации к программе заезда</h1><p class="pr-who">${esc(who)}</p>` +
       `<div class="pr-body">${bodyEl.innerHTML}</div>` +
       `<footer class="pr-foot">Поддержка решения, а не назначение. Решение принимает врач. Внутренний сервис медицинского курорта VERBA.</footer>`;
     const prevTitle = document.title;
-    document.title = `VERBA — ответ консультанта — ${date}`;
+    document.title = `Рекомендации к программе заезда — ${date}`;
     document.body.appendChild(area);
     const done = () => { area.remove(); document.title = prevTitle; window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
@@ -130,7 +141,7 @@
     const label = b.textContent;
     b.disabled = true; b.textContent = "Готовлю…";
     try {
-      const r = await fetch("/api/answer/pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+      const r = await fetch("/api/answer/pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, ...docFields() }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Не удалось подготовить PDF");
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");

@@ -117,32 +117,93 @@ def _blocks(markdown: str, width: float) -> list:
     return story
 
 
-def _decorate(canvas, doc, date_str: str) -> None:
-    w, h = A4
-    canvas.saveState()
-    canvas.setFont("ClearSans-Medium", 9)
-    canvas.setFillColor(NAVY)
-    canvas.drawString(16 * mm, h - 12 * mm, "VERBA")
-    canvas.setFont("ClearSans", 8)
-    canvas.setFillColor(MUTED)
-    canvas.drawRightString(w - 16 * mm, h - 12 * mm, f"Консультант · {date_str}")
-    canvas.setStrokeColor(LINE)
-    canvas.line(16 * mm, h - 14 * mm, w - 16 * mm, h - 14 * mm)
-    canvas.line(16 * mm, 16 * mm, w - 16 * mm, 16 * mm)
-    canvas.drawString(16 * mm, 11 * mm, "Поддержка решения, а не назначение. Решение принимает врач.")
-    canvas.drawRightString(w - 16 * mm, 11 * mm, str(doc.page))
+DOC_TITLE = "Рекомендации к программе заезда"
+TITLE = ParagraphStyle("title", fontName="ClearSans-Medium", fontSize=24, leading=30, textColor=NAVY, spaceAfter=6)
+META = ParagraphStyle("meta", fontName="ClearSans", fontSize=10.5, leading=14, textColor=MUTED, spaceAfter=0)
+
+PAGE_W, PAGE_H = A4
+MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня",
+          "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+BAND_BOTTOM = PAGE_H - 66 * mm  # граница светлой полосы на первой странице
+
+
+def ru_date(d: datetime.date) -> str:
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year} г."
+
+
+def _brand(canvas, x, y, size: float) -> None:
+    """VERBA разрядкой, как на сайте и в шапке курорта."""
+    canvas.saveState()  # разрядка не должна уйти в остальной текст страницы
+    t = canvas.beginText(x, y)
+    t.setFont("ClearSans-Medium", size)
+    t.setCharSpace(size * 0.18)
+    t.setFillColor(NAVY)
+    t.textOut("VERBA")
+    canvas.drawText(t)
     canvas.restoreState()
 
 
-def answer_pdf(markdown: str, today: datetime.date) -> bytes:
-    date_str = today.strftime("%d.%m.%Y")
+def _first_page(canvas, doc, date_text: str, title: str) -> None:
+    canvas.saveState()
+    # светлая полоса шапки и тонкая линия цвета хвои
+    canvas.setFillColor(SAND)
+    canvas.rect(0, BAND_BOTTOM, PAGE_W, PAGE_H - BAND_BOTTOM, stroke=0, fill=1)
+    _brand(canvas, 16 * mm, PAGE_H - 20 * mm, 13)
+    canvas.setFont("ClearSans", 8.5)
+    canvas.setFillColor(MUTED)
+    canvas.drawString(16 * mm, PAGE_H - 25.5 * mm, "МЕДИЦИНСКИЙ КУРОРТ · ПОДМОСКОВЬЕ")
+    canvas.setFont("ClearSans", 8.5)
+    canvas.drawRightString(PAGE_W - 16 * mm, PAGE_H - 25.5 * mm, date_text)
+    canvas.setStrokeColor(PINE)
+    canvas.setLineWidth(0.6)
+    canvas.line(16 * mm, PAGE_H - 29 * mm, PAGE_W - 16 * mm, PAGE_H - 29 * mm)
+    canvas.restoreState()
+    _footer(canvas, doc)
+
+
+def _later_pages(canvas, doc, date_text: str, title: str) -> None:
+    canvas.saveState()
+    _brand(canvas, 16 * mm, PAGE_H - 12 * mm, 9)
+    canvas.setFont("ClearSans", 8)
+    canvas.setFillColor(MUTED)
+    canvas.drawRightString(PAGE_W - 16 * mm, PAGE_H - 12 * mm, f"{title} · {date_text}")
+    canvas.setStrokeColor(LINE)
+    canvas.line(16 * mm, PAGE_H - 14 * mm, PAGE_W - 16 * mm, PAGE_H - 14 * mm)
+    canvas.restoreState()
+    _footer(canvas, doc)
+
+
+def _footer(canvas, doc) -> None:
+    canvas.saveState()
+    canvas.setStrokeColor(LINE)
+    canvas.line(16 * mm, 16 * mm, PAGE_W - 16 * mm, 16 * mm)
+    canvas.setFont("ClearSans", 8)
+    canvas.setFillColor(MUTED)
+    canvas.drawString(16 * mm, 11 * mm, "Поддержка решения, а не назначение. Решение принимает врач.")
+    canvas.drawRightString(PAGE_W - 16 * mm, 11 * mm, str(doc.page))
+    canvas.restoreState()
+
+
+def answer_pdf(markdown: str, today: datetime.date, doc_title: str = DOC_TITLE,
+               doctor_name: str = "", doctor_position: str = "") -> bytes:
+    title = (doc_title or "").strip() or DOC_TITLE
+    date_text = ru_date(today)
     buf = BytesIO()
     margin = 16 * mm
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=margin, rightMargin=margin, topMargin=22 * mm, bottomMargin=22 * mm,
-        title=f"VERBA — ответ консультанта — {date_str}", author="VERBA",
+        title=f"{title} — {date_text}", author="VERBA", subject="VERBA · Медицинский курорт",
     )
-    story = _blocks(markdown, A4[0] - 2 * margin)
-    decorate = lambda c, d: _decorate(c, d, date_str)  # noqa: E731
-    doc.build(story, onFirstPage=decorate, onLaterPages=decorate)
+    doctor = " · ".join(x for x in (doctor_name.strip(), doctor_position.strip()) if x)
+    story = [
+        Spacer(1, 20 * mm),  # шапка рисуется на полосе, текст начинается ниже неё
+        Paragraph(_inline(title), TITLE),
+    ]
+    if doctor:
+        story.append(Paragraph(_inline(doctor), META))
+    story.append(Spacer(1, 14 * mm))
+    story += _blocks(markdown, A4[0] - 2 * margin)
+    first = lambda c, d: _first_page(c, d, date_text, title)  # noqa: E731
+    later = lambda c, d: _later_pages(c, d, date_text, title)  # noqa: E731
+    doc.build(story, onFirstPage=first, onLaterPages=later)
     return buf.getvalue()
