@@ -14,7 +14,7 @@ llm:
   model: jun/ext/gpt-6.2-sol
   systemRole: system      # developer — для моделей OpenAI
   reasoningEffort: ""     # low|medium|high, если модель поддерживает
-  maxTokens: 4000
+  maxTokens: 6000
 
 # Логины администраторов (пароли — в Secret, ключ ACCESS_USERS). Могут править корректировки ассистента.
 admins:
