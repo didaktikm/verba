@@ -299,3 +299,10 @@ def test_clean_draft_dosing_with_warning_is_removed_warnings_stay():
     text, removed = clean_draft(draft, g)
     assert "по 1 таблетке" not in text and removed == ["10292"]
     assert "не меняйте дозы инсулина" in text and "Продолжать тиамазол" in text
+
+
+def test_warning_with_drug_dose_stays():
+    from app.context import clean_draft, draft_guard
+    g = draft_guard(IDX, [u("Мужчина 63, принимает инсулин гларгин, гликлазид 60 мг")])
+    line = "- ДиаФит (87111) не принимать: на гликлазиде 60 мг и инсулине 24 ЕД риск гипогликемии.\n"
+    assert clean_draft(line, g) == (line, [])
