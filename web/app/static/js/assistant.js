@@ -161,7 +161,7 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.a === "copy") { await navigator.clipboard.writeText(getText()); b.textContent = "Скопировано"; }
       if (b.dataset.a === "pdf") downloadPdf(b, getText());
-      if (b.dataset.a === "print") printAnswer(el.querySelector(".body"));
+      if (b.dataset.a === "print") printAnswer(el);
       if (b.dataset.a === "redo") {
         if (busy || el.parentElement !== log.lastElementChild) return;
         history.pop(); el.parentElement.remove(); ask(null, true);
