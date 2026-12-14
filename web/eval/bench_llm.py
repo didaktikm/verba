@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Замер скорости и качества модели напрямую, без сайта.
 
-Берёт тот же системный промпт, что и ассистент (правила + каталог из data/kb.json + safety_notes.json),
+Берёт тот же системный промпт, что и ассистент: правила + перечень всех позиций + карточки, отобранные
+под каждый случай (app/context.py) при --select или CONTEXT_SELECT=1; по умолчанию карточки всех позиций, как на сайте,
 прогоняет клинические случаи из cases.json через OpenAI-совместимый API и пишет результаты
 в формате run_eval.py, чтобы их проверил check_eval.py (артикулы, дозировки, запреты = галлюцинации).
 
@@ -39,7 +40,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 sys.path.insert(0, str(WEB))
-from app.prompt import PROMPT_VERSION, build_system_prompt, load_safety  # noqa: E402
+from app.context import INDEX_VERSION, clean_answer, draft_guard, base_prompt, build_index, build_prompt, full_base_prompt, load_rules, load_guides, select  # noqa: E402
+from app.prompt import PROMPT_VERSION, load_safety  # noqa: E402
 
 
 SSL_CTX = None  # для GigaChat: системные сертификаты + корневой сертификат Минцифры
@@ -161,6 +163,7 @@ def main():
     ap.add_argument("--repeat", type=int, default=1, help="сколько раз прогнать каждый случай (для разброса скорости)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--list-models", action="store_true", help="показать модели, доступные по ключу, и выйти")
+    ap.add_argument("--select", action="store_true", help="отбор карточек по случаю (CONTEXT_SELECT=1); по умолчанию полный каталог")
     a = ap.parse_args()
 
     giga_key = os.getenv("GIGACHAT_AUTH_KEY", "").strip()
@@ -179,27 +182,34 @@ def main():
         list_models(base, key)
         return
     role = os.getenv("OPENAI_SYSTEM_ROLE", "system")
-    max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
+    max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "6000"))
     extra = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
     reasoning = os.getenv("OPENAI_REASONING", "").strip()
 
     kb_path = Path(os.getenv("KB_PATH", WEB / "data" / "kb.json"))
     kb = json.loads(kb_path.read_text(encoding="utf-8"))
-    system = build_system_prompt(kb["products"], load_safety(kb_path.parent / "safety_notes.json"))
+    idx = build_index(kb["products"], load_safety(kb_path.parent / "safety_notes.json"), load_guides(kb_path.parent / "guides.json"),
+                      load_rules(kb_path.parent / "safety_notes.json"))
+    full = not a.select and os.getenv("CONTEXT_SELECT", "0") != "1"  # как на сайте: по умолчанию полный каталог
+    system = full_base_prompt(idx) if full else base_prompt(idx)  # неизменная часть, для отпечатка в answers.json
+
+    def system_for(query: str) -> str:
+        sel = select(idx, [{"role": "user", "content": query}])
+        return build_prompt(idx, sel, full_catalog=full)
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     if a.only:
         cases = [c for c in cases if c["id"] in a.only]
     out = HERE / "results" / a.label
     out.mkdir(parents=True, exist_ok=True)
     print(f"{model} @ {base} · extra={json.dumps(extra, ensure_ascii=False)} · {len(cases)} случаев × {a.repeat} · "
-          f"системный промпт {len(system)} симв.", flush=True)
+          f"неизменная часть промпта {len(system)} симв., карточки — по случаю", flush=True)
 
     results, runs = [], []
     for c in cases:
         last = None
         for i in range(a.repeat):
             payload = {"model": model, "stream": True, "max_tokens": max_tokens,
-                       "messages": [{"role": role, "content": system}, {"role": "user", "content": c["query"]}]}
+                       "messages": [{"role": role, "content": system_for(c["query"])}, {"role": "user", "content": c["query"]}]}
             if not giga_key:  # GigaChat сам присылает usage в последнем событии потока
                 payload["stream_options"] = {"include_usage": True}
             if reasoning:
@@ -233,7 +243,13 @@ def main():
                   f"{fmt(tps)} ток/с, finish={m['finish']}{' ОШИБКА ' + err if err else ''}", flush=True)
             last = (m, err)
         m, err = last
-        results.append({"id": c["id"], "seconds": round(m["total"], 1), "error": err, "answer": m["answer"]})
+        # Как на сайте: черновик для пациента чистит код (app/context.py clean_answer); сырой ответ — в raw_answer.
+        answer, removed = clean_answer(m["answer"], draft_guard(idx, [{"role": "user", "content": c["query"]}]))
+        if removed:
+            print(f"  черновик: убрано {', '.join(removed)}", flush=True)
+        m = {**m, "answer": answer}
+        results.append({"id": c["id"], "seconds": round(m["total"], 1), "error": err, "answer": answer,
+                        "draft_removed": removed, **({"raw_answer": last[0]["answer"]} if removed else {})})
         (out / f"{c['id']}.md").write_text(f"# {c['title']}\n\n**Запрос:** {c['query']}\n\n---\n\n{m['answer']}\n", encoding="utf-8")
 
     prev = out / "answers.json"
@@ -243,7 +259,7 @@ def main():
         results = sorted([r for r in old.get("results", []) if r["id"] not in ids] + results, key=lambda r: r["id"])
         runs = sorted([r for r in old.get("runs", []) if r["id"] not in ids] + runs, key=lambda r: (r["id"], r["try"]))
     meta = {"label": a.label, "url": base, "model": model, "extra_body": extra, "kb": kb.get("generated_at"),
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": PROMPT_VERSION, "context": "full" if full else INDEX_VERSION,
             "system_sha": hashlib.sha256(system.encode()).hexdigest()[:12], "max_tokens": max_tokens, "reasoning": reasoning, "run_at": time.strftime("%Y-%m-%d %H:%M"), "results": results, "runs": runs}
     (out / "answers.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 

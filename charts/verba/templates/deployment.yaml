@@ -55,6 +55,10 @@ spec:
               value: {{ .Values.llm.reasoningEffort | quote }}
             - name: OPENAI_MAX_TOKENS
               value: {{ .Values.llm.maxTokens | quote }}
+            - name: OPENAI_EXTRA_BODY
+              value: {{ .Values.llm.extraBody | default "" | quote }}
+            - name: OPENAI_STREAM_USAGE
+              value: "1"
             - name: SESSION_HOURS
               value: {{ .Values.session.hours | quote }}
             - name: CHAT_RATE_PER_HOUR

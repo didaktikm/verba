@@ -216,6 +216,10 @@
           "type": "integer",
           "minimum": 256,
           "maximum": 32000
+        },
+        "extraBody": {
+          "type": "string",
+          "description": "JSON-объект, добавляется в каждый запрос к модели (OPENAI_EXTRA_BODY); пусто = ничего"
         }
       }
     },

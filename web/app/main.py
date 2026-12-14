@@ -3,11 +3,11 @@
 Переменные окружения:
   Любой OpenAI-совместимый провайдер (/chat/completions):
   OPENAI_API_KEY      ключ (без него ассистент выключен, каталог работает)
-  OPENAI_BASE_URL     по умолчанию https://agents.ai.atechlab.ru/v1
-  OPENAI_MODEL        по умолчанию jun/ext/gpt-6.2-sol
+  OPENAI_BASE_URL     по умолчанию https://api.deepseek.com
+  OPENAI_MODEL        по умолчанию deepseek-flash
   OPENAI_REASONING    reasoning_effort (low|medium|high); пусто = не передавать
   OPENAI_SYSTEM_ROLE  system (по умолчанию) или developer (для моделей OpenAI)
-  OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 4000
+  OPENAI_MAX_TOKENS   лимит длины ответа, по умолчанию 6000
   OPENAI_EXTRA_BODY   JSON, добавляется в каждый запрос к модели, например
                       {"thinking": {"type": "disabled"}} для DeepSeek
   OPENAI_STREAM_USAGE 1 = просить расход токенов в потоке (stream_options.include_usage)
@@ -20,6 +20,11 @@
   SESSION_HOURS       срок жизни сессии, по умолчанию 12
   KB_PATH             путь к kb.json (по умолчанию data/kb.json рядом с app/)
   CHAT_RATE_PER_HOUR  лимит запросов к ассистенту с одного IP (по умолчанию 60)
+  CONTEXT_SELECT      0 (по умолчанию) = подробные карточки всех позиций (полный каталог, решение Алды 13.12);
+                      1 = перечень всех позиций + подробные карточки, отобранные по диалогу (app/context.py)
+  HISTORY_MAX_CHARS   сколько символов истории диалога отправлять модели (по умолчанию 24000; 0 = всю).
+                      Первое сообщение врача (описание пациента) уходит всегда.
+  RAG_ENABLED         зарезервировано, должно быть 0: векторного поиска нет (решение: каталог мал, RAG не нужен)
 """
 import json
 import logging
@@ -40,7 +45,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
-from .prompt import PROMPT_VERSION, SAFETY_CHECK, build_system_prompt, directives_block, load_safety
+from .context import (DRAFT_HEAD, INDEX_VERSION, clean_answer, clean_draft, draft_guard, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
+                      trim_history)
+from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
 
 log = logging.getLogger("verba")
@@ -51,11 +58,11 @@ STATIC = ROOT / "static"
 KB_PATH = Path(os.getenv("KB_PATH", ROOT.parent / "data" / "kb.json"))
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "jun/ext/gpt-6.2-sol")
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://agents.ai.atechlab.ru/v1").rstrip("/")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "deepseek-flash")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com").rstrip("/")
 OPENAI_REASONING = os.getenv("OPENAI_REASONING", "").strip()
 SYSTEM_ROLE = os.getenv("OPENAI_SYSTEM_ROLE", "system")
-MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "4000"))
+MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "6000"))
 EXTRA_BODY = json.loads(os.getenv("OPENAI_EXTRA_BODY", "").strip() or "{}")
 if not isinstance(EXTRA_BODY, dict):
     raise SystemExit("OPENAI_EXTRA_BODY должен быть JSON-объектом")
@@ -69,9 +76,19 @@ RATE = int(os.getenv("CHAT_RATE_PER_HOUR", "60"))
 
 KB = json.loads(KB_PATH.read_text(encoding="utf-8"))
 SAFETY = load_safety(KB_PATH.parent / "safety_notes.json")
-SYSTEM_PROMPT = build_system_prompt(KB["products"], SAFETY)
+INDEX = build_index(KB["products"], SAFETY, load_guides(KB_PATH.parent / "guides.json"),
+                    load_rules(KB_PATH.parent / "safety_notes.json"))
+CONTEXT_SELECT = os.getenv("CONTEXT_SELECT", "0") == "1"
+HISTORY_MAX_CHARS = int(os.getenv("HISTORY_MAX_CHARS", "24000"))
+if os.getenv("RAG_ENABLED", "0") != "0":
+    raise SystemExit("RAG_ENABLED не поддерживается: контекст отбирается детерминированно (CONTEXT_SELECT)")
+SYSTEM_PROMPT = base_prompt(INDEX) if CONTEXT_SELECT else full_base_prompt(INDEX)  # неизменная часть промпта
+# Отпечаток всего содержимого (все карточки с заметками по безопасности + руководства): правка любой из них сбрасывает кэш.
+_ALL = select(INDEX, [])
+CONTENT_SHA = hashlib.sha256((build_prompt(INDEX, _ALL) + "".join(g.text for g in INDEX.guides)).encode()).hexdigest()[:12]
 CACHE = AnswerCache(os.getenv("CACHE_PATH", "/data/cache.sqlite"), float(os.getenv("CACHE_TTL_DAYS", "30")))
-CACHE_SCOPE = f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}"
+CACHE_SCOPE = (f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{CONTENT_SHA}"
+               f"|ctx:{INDEX_VERSION if CONTEXT_SELECT else 'full'}|h:{HISTORY_MAX_CHARS}")
 if EXTRA_BODY or OPENAI_REASONING:  # режим модели (например, thinking у DeepSeek) — отдельный кэш
     CACHE_SCOPE += f"|{OPENAI_REASONING}|{json.dumps(EXTRA_BODY, sort_keys=True)}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
@@ -85,12 +102,19 @@ DROP TABLE IF EXISTS therapists;
 """)
 
 
-def current_prompt() -> tuple[str, str]:
-    """Системный промпт с активными корректировками и его метка для ключа кэша."""
+def current_prompt(msgs: list[dict]) -> tuple[str, str, object]:
+    """Системный промпт под этот диалог (отобранные карточки) + корректировки, метка для ключа кэша и отбор.
+
+    Отбор детерминирован: один и тот же диалог даёт тот же промпт, поэтому ключ кэша по сообщениям остаётся верным.
+    """
+    sel = select(INDEX, msgs)
+    if not CONTEXT_SELECT:
+        sel.cards, sel.full = INDEX.cards, True
     active = STORE.active_directives()
     tag = ",".join(str(d["id"]) for d in active)
-    return SYSTEM_PROMPT + directives_block(active), tag
-log.info("kb: %d позиций, системный промпт %d символов", len(KB["products"]), len(SYSTEM_PROMPT))
+    return build_prompt(INDEX, sel, full_catalog=not CONTEXT_SELECT) + directives_block(active), tag, sel
+log.info("kb: %d позиций, руководств %d разделов, неизменная часть промпта %d символов, отбор карточек %s",
+         len(KB["products"]), len(INDEX.guides), len(SYSTEM_PROMPT), "вкл" if CONTEXT_SELECT else "выкл")
 
 app = FastAPI(title="VERBA для врачей", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -267,7 +291,8 @@ def products():
 def status():
     return {"assistant_enabled": bool(OPENAI_API_KEY), "model": OPENAI_MODEL, "products": len(KB["products"]),
             "cache": CACHE.enabled,
-            "kb_generated_at": KB.get("generated_at"), "prompt_version": PROMPT_VERSION}
+            "kb_generated_at": KB.get("generated_at"), "prompt_version": PROMPT_VERSION,
+            "context": "отбор по запросу" if CONTEXT_SELECT else "весь каталог", "index_version": INDEX_VERSION}
 
 
 class Msg(BaseModel):
@@ -300,9 +325,14 @@ async def chat(body: ChatIn, request: Request):
     if body.messages[-1].role != "user":
         raise HTTPException(400, "Последнее сообщение должно быть от врача")
 
-    msgs = [m.model_dump() for m in body.messages]
     user = current_user(request)
-    system_prompt, dtag = current_prompt()
+    # История диалога хранится на сервере (по владельцу и id диалога): страница шлёт хвост, сервер достраивает целиком.
+    stored = STORE.get_conversation(user, body.conversation_id) if body.conversation_id else None
+    msgs = merge_history(stored["messages"] if stored else None, [m.model_dump() for m in body.messages])
+    system_prompt, dtag, sel = current_prompt(msgs)
+    # В лог — только размеры и цели, без текста переписки (там могут быть медицинские данные).
+    log.info("context: карточек %d%s, разделов руководств %d, цели %s, промпт %d симв.", len(sel.cards),
+             " (весь каталог)" if sel.full else "", len(sel.guides), ",".join(sel.goals) or "-", len(system_prompt))
     key = CACHE.key(f"{CACHE_SCOPE}|d:{dtag}", msgs)
     conv_id = STORE.save_conversation(body.conversation_id, user, msgs, OPENAI_MODEL)
 
@@ -320,7 +350,7 @@ async def chat(body: ChatIn, request: Request):
         "model": OPENAI_MODEL,
         "stream": True,
         "max_tokens": MAX_TOKENS,
-        "messages": [{"role": SYSTEM_ROLE, "content": system_prompt}] + msgs,
+        "messages": [{"role": SYSTEM_ROLE, "content": system_prompt}] + trim_history(msgs, HISTORY_MAX_CHARS),
     }
     if OPENAI_REASONING:
         payload["reasoning_effort"] = OPENAI_REASONING
@@ -345,8 +375,34 @@ async def chat(body: ChatIn, request: Request):
         log.warning("llm %s: %s", upstream.status_code, text)
         raise HTTPException(502, f"Модель вернула ошибку {upstream.status_code}")
 
+    guard = draft_guard(INDEX, msgs)
+
     async def gen():
+        # Раздел «Черновик для пациента» не отдаётся сразу: он копится до конца ответа и чистится кодом
+        # (clean_draft: красный рис и исключённые этому пациенту позиции). Остальное идёт потоком построчно.
         usage, parts, finished = None, [], False
+        pending, draft, in_draft = "", [], False
+
+        def route(chunk: str):
+            nonlocal pending, in_draft
+            pending += chunk
+            out = []
+            while "\n" in pending:
+                line, pending = pending.split("\n", 1)
+                line += "\n"
+                if not in_draft and DRAFT_HEAD.match(line):
+                    in_draft = True
+                    out.append(line)  # заголовок показываем сразу
+                elif in_draft and re.match(r"^#{1,3}\s", line) and not DRAFT_HEAD.match(line):
+                    in_draft = False  # после черновика пошёл другой раздел
+                    body, _ = clean_draft("".join(draft), guard)
+                    draft.clear()
+                    out += [body, line]
+                elif in_draft:
+                    draft.append(line)
+                else:
+                    out.append(line)
+            return "".join(out)
         try:
             async for line in upstream.aiter_lines():
                 if not line.startswith("data:"):
@@ -365,15 +421,25 @@ async def chat(body: ChatIn, request: Request):
                     delta = (ch.get("delta") or {}).get("content")
                     if delta:
                         parts.append(delta)
-                        yield delta
+                        ready = route(delta)
+                        if ready:
+                            yield ready
                     if ch.get("finish_reason") in ("stop", "length"):
                         finished = True
+            tail = route("\n") if pending else ""
+            if draft:
+                body, _ = clean_draft("".join(draft), guard)
+                tail += body
+            if tail:
+                yield tail.rstrip("\n") + "\n" if tail.strip() else tail
         finally:
             await upstream.aclose()
             await client.aclose()
             if usage:
                 log.info("chat usage: %s", usage)
-            answer = "".join(parts)
+            answer, removed = clean_answer("".join(parts), guard)
+            if removed:
+                log.info("draft guard: убрано из черновика %s", ",".join(removed))
             if answer.strip():
                 remember(answer)
             if finished and answer.strip():
@@ -445,9 +511,8 @@ async def safety_check(text: str) -> str:
 
 @app.get("/api/admin/directives")
 def directives_list(admin: str = Depends(require_admin)):
-    prompt, _ = current_prompt()
     return {"directives": STORE.directives(), "log": STORE.log(),
-            "prompt_tail": prompt[len(SYSTEM_PROMPT):], "base_rules": SYSTEM_PROMPT.split("КАТАЛОГ VERBA")[0]}
+            "prompt_tail": directives_block(STORE.active_directives()), "base_rules": SYSTEM_PROMPT.split("КАТАЛОГ VERBA")[0]}
 
 
 @app.post("/api/admin/directives")

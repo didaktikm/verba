@@ -2,7 +2,7 @@
 """Конвертирует products.py (база знаний БАД) в data/kb.json для веб-приложения.
 
 Использование:
-    python3 tools/export_kb.py <путь к products.py> [<куда писать kb.json>] [<data/bad/images.json>]
+    python3 tools/export_kb.py <путь к products.py> [<куда писать kb.json>] [<data/bad/images.json>] [<knowledge-base/bad/guides>]
 
 Если передан images.json (его ведёт база знаний), к позициям добавляются фото
 упаковок: файлы копируются в data/images/ рядом с kb.json, в JSON пишется поле image.
@@ -10,6 +10,10 @@
 products.py готовится отдельно (папка kb/ репозитория или
 /mnt/project-files/verba-bad-kb/build/products.py). Мы не правим данные,
 только переносим их в JSON и добавляем служебный id.
+
+Если передана папка руководств (knowledge-base/bad/guides), её Markdown-файлы как есть
+пишутся в guides.json рядом с kb.json. Ассистент режет их на разделы по заголовкам
+(app/context.py) и подставляет в контекст только разделы по целям запроса.
 """
 import importlib.util
 import json
@@ -69,6 +73,15 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(items)} позиций, фото у {sum(1 for i in items if i['image'])} -> {out}")
+    if len(sys.argv) > 4:
+        export_guides(Path(sys.argv[4]).resolve(), out.parent / "guides.json")
+
+
+def export_guides(src: Path, out: Path):
+    files = [{"name": f.name, "text": f.read_text(encoding="utf-8")} for f in sorted(src.glob("*.md"))]
+    out.write_text(json.dumps({"source": "knowledge-base/bad/guides", "files": files}, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    print(f"{len(files)} руководств -> {out}")
 
 
 def load_images(path: Path) -> dict:
