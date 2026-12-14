@@ -306,3 +306,11 @@ def test_warning_with_drug_dose_stays():
     g = draft_guard(IDX, [u("Мужчина 63, принимает инсулин гларгин, гликлазид 60 мг")])
     line = "- ДиаФит (87111) не принимать: на гликлазиде 60 мг и инсулине 24 ЕД риск гипогликемии.\n"
     assert clean_draft(line, g) == (line, [])
+
+
+def test_clean_answer_catches_old_draft_heading():
+    # модель может написать прежний заголовок «Черновик…»: фильтр не должен его пропустить
+    from app.context import clean_answer, draft_guard
+    ans = "### Черновик рекомендаций для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
+    text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, принимает тадалафил")]))
+    assert "32327793949" not in text and removed == ["32327793949"]
