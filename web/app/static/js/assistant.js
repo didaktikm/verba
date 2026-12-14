@@ -96,7 +96,7 @@
     $("#empty")?.remove();
     const el = document.createElement("div");
     el.className = "msg " + (role === "user" ? "user" : "bot");
-    el.innerHTML = `<div class="who">${role === "user" ? "Врач" : "Ассистент"}</div><div class="body"></div>`;
+    el.innerHTML = `<div class="who">${role === "user" ? "Врач" : "Консультант"}</div><div class="body"></div>`;
     const body = el.querySelector(".body");
     if (role === "user") body.textContent = text; else body.innerHTML = md(text);
     log.appendChild(el); log.scrollTop = log.scrollHeight;
@@ -114,7 +114,7 @@
     const admin = window.VERBA_ME && window.VERBA_ME.admin;
     t.innerHTML = '<button class="btn ghost small" type="button" data-a="copy">Копировать</button>' +
       '<button class="btn ghost small" type="button" data-a="redo">Пересчитать</button>' +
-      (admin ? '<button class="btn ghost small" type="button" data-a="teach">Поправить ассистента</button>' : "") +
+      (admin ? '<button class="btn ghost small" type="button" data-a="teach">Поправить консультанта</button>' : "") +
       (cached ? '<span class="tag" title="Такой же запрос уже разбирался, ответ взят из сохранённых">из кэша</span>' : "");
     const question = lastUserText();
     t.addEventListener("click", async (e) => {
@@ -134,7 +134,7 @@
     if (msgEl.querySelector(".teach")) return;
     const f = document.createElement("form");
     f.className = "teach";
-    f.innerHTML = `<p class="eyebrow">Корректировка для ассистента</p>
+    f.innerHTML = `<p class="eyebrow">Корректировка для консультанта</p>
       <textarea class="field" required placeholder="Как нужно отвечать. Например: «При СД 2 типа всегда напоминай проверить B12 у пациентов на метформине» или «Не предлагай Омега-3 при приёме варфарина без пометки о риске кровотечения»."></textarea>
       <div class="teach-msg"></div>
       <div class="teach-actions"><button class="btn small" type="submit">Сохранить в правила</button><button class="btn ghost small" type="button" data-x>Отмена</button></div>`;
@@ -142,7 +142,7 @@
     const ta = f.querySelector("textarea"), msg = f.querySelector(".teach-msg");
     ta.focus();
     f.querySelector("[data-x]").onclick = () => f.remove();
-    const context = `Запрос: ${question.slice(0, 1500)}\n\nОтвет ассистента (начало): ${answer.slice(0, 1500)}`;
+    const context = `Запрос: ${question.slice(0, 1500)}\n\nОтвет консультанта (начало): ${answer.slice(0, 1500)}`;
     const send = async (force) => {
       msg.innerHTML = '<span class="typing">Проверяю на соответствие правилам безопасности…</span>';
       const r = await fetch("/api/admin/directives", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -155,7 +155,7 @@
         return;
       }
       if (!r.ok) { msg.innerHTML = `<div class="notice">${esc(d.detail || "Не удалось сохранить")}</div>`; return; }
-      f.innerHTML = `<p class="saved">Корректировка №${d.id} сохранена и уже действует для следующих запросов. Управление — в разделе <a href="/admin">«Обучение ассистента»</a>.</p>`;
+      f.innerHTML = `<p class="saved">Корректировка №${d.id} сохранена и уже действует для следующих запросов. Управление — в разделе <a href="/admin">«Обучение консультанта»</a>.</p>`;
     };
     f.addEventListener("submit", (e) => { e.preventDefault(); if (ta.value.trim()) send(false); });
   }
@@ -293,7 +293,7 @@
     enabled = !!s.assistant_enabled;
     $("#model").textContent = enabled ? `модель ${s.model}` : "модель не подключена";
     send.disabled = !enabled;
-    if (!enabled) $("#empty").innerHTML = "Ассистент ещё не подключён: на сервере не задан ключ API. Каталог уже доступен.";
+    if (!enabled) $("#empty").innerHTML = "Консультант ещё не подключён: на сервере не задан ключ API. Каталог уже доступен.";
     const about = new URLSearchParams(location.search).get("about");
     if (about) {
       // Убираем параметр, чтобы обновление страницы не отправляло запрос повторно.

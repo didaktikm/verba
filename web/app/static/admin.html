@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Обучение ассистента · VERBA</title>
+<title>Обучение консультанта · VERBA</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/css/verba.css">
@@ -16,9 +16,9 @@
     <nav class="nav" id="nav">
       <a href="/">О сервисе</a>
       <a href="/formulary">Каталог БАД</a>
-      <a href="/assistant">Ассистент врача</a>
+      <a href="/assistant">ИИ-консультант</a>
       <a href="/help">Как пользоваться</a>
-      <a href="/admin" id="nav-admin" aria-current="page">Обучение ассистента</a>
+      <a href="/admin" id="nav-admin" aria-current="page">Обучение консультанта</a>
       <a class="out" href="/logout" id="nav-out">Выйти</a>
     </nav>
   </div>
@@ -27,8 +27,8 @@
 <section class="page-hero" style="--bg:url(/static/img/site/park.jpg);--pos:center 60%">
   <div class="wrap page-hero-in">
     <p class="eyebrow">Только для администратора</p>
-    <h1>Обучение ассистента</h1>
-    <p class="lead">Корректировки — это указания ассистенту, как отвечать: что подчёркивать, от чего предостерегать, в каком виде давать рекомендации. Каждая активная корректировка сразу добавляется в системный промпт и действует на следующие запросы всех врачей. Правила безопасности стоят выше корректировок: если указание с ними расходится, система предупредит перед сохранением.</p>
+    <h1>Обучение консультанта</h1>
+    <p class="lead">Корректировки — это указания консультанту, как отвечать: что подчёркивать, от чего предостерегать, в каком виде давать рекомендации. Каждая активная корректировка сразу добавляется в системный промпт и действует на следующие запросы всех врачей. Правила безопасности стоят выше корректировок: если указание с ними расходится, система предупредит перед сохранением.</p>
   </div>
 </section>
 <main class="wrap">
@@ -51,7 +51,7 @@
       <p class="src">Кто и когда добавил, выключил или включил корректировку. «Откатить сюда» возвращает набор активных корректировок к состоянию на этот момент; откат тоже попадает в журнал.</p>
       <div id="log"></div>
       <details class="base">
-        <summary>Базовые правила ассистента (не редактируются здесь)</summary>
+        <summary>Базовые правила консультанта (не редактируются здесь)</summary>
         <pre id="base"></pre>
       </details>
     </aside>
