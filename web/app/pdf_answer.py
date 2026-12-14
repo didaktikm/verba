@@ -134,15 +134,23 @@ def _decorate(canvas, doc, date_str: str) -> None:
     canvas.restoreState()
 
 
-def answer_pdf(markdown: str, today: datetime.date) -> bytes:
+DOC_TITLE = "Подбор БАД: ответ консультанта"
+TITLE = ParagraphStyle("title", fontName="ClearSans-Medium", fontSize=17, leading=22, textColor=NAVY, spaceAfter=4)
+META = ParagraphStyle("meta", fontName="ClearSans", fontSize=9.5, leading=13, textColor=MUTED, spaceAfter=12)
+
+
+def answer_pdf(markdown: str, today: datetime.date, doc_title: str = DOC_TITLE,
+               doctor_name: str = "", doctor_position: str = "") -> bytes:
     date_str = today.strftime("%d.%m.%Y")
     buf = BytesIO()
     margin = 16 * mm
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=margin, rightMargin=margin, topMargin=22 * mm, bottomMargin=22 * mm,
-        title=f"VERBA — ответ консультанта — {date_str}", author="VERBA",
+        title=f"{doc_title} — {date_str}", author="VERBA",
     )
-    story = _blocks(markdown, A4[0] - 2 * margin)
+    meta = " · ".join(x for x in (doctor_name.strip(), doctor_position.strip(), f"Дата: {date_str}") if x)
+    story = [Paragraph(_inline(doc_title.strip() or DOC_TITLE), TITLE), Paragraph(_inline(meta), META)]
+    story += _blocks(markdown, A4[0] - 2 * margin)
     decorate = lambda c, d: _decorate(c, d, date_str)  # noqa: E731
     doc.build(story, onFirstPage=decorate, onLaterPages=decorate)
     return buf.getvalue()

@@ -44,6 +44,11 @@
         <button class="btn ghost small" id="toggle-hist" type="button" title="Скрыть или показать список запросов">⇤ Скрыть историю</button>
         <span class="chat-note">Не вводите ФИО, дату рождения и номер карты пациента.</span>
       </div>
+      <div class="doc-meta">
+        <span class="doc-meta-label">Для документа:</span>
+        <input class="field" id="doc-name" placeholder="ФИО врача" autocomplete="name" aria-label="ФИО врача">
+        <input class="field" id="doc-pos" placeholder="Должность" autocomplete="organization-title" aria-label="Должность врача">
+      </div>
       <div class="log" id="log" aria-live="polite"></div>
       <form class="composer" id="form">
         <textarea class="field" id="input" placeholder="Например: женщина 54 года, АГ 2 ст. на лозартане 50 мг, СД 2 типа на метформине, ИМТ 33, жалобы на плохой сон. Цель заезда — снижение веса." required></textarea>
