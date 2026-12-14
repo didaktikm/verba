@@ -288,3 +288,14 @@ def test_clean_answer_keeps_warning_items():
 def test_amino_formula_excluded_with_ssri():
     from app.context import exclusions_for
     assert "16021" in {c.sku for c, _ in exclusions_for(IDX, [u("Женщина 51, принимает эсциталопрам 10 мг")])}
+
+
+def test_clean_draft_dosing_with_warning_is_removed_warnings_stay():
+    from app.context import clean_draft, draft_guard
+    g = draft_guard(IDX, [u("Мужчина 63, принимает инсулин гларгин, гликлазид; тиреотоксикоз, тиамазол")])
+    draft = ("- **АрмоЛИПИД (10292):** по 1 таблетке в день, запивать водой. Не принимать одновременно со статинами.\n"
+             "- Препараты для сахара (ДиаФит 87111, хром 00234) вам не рекомендуются; не меняйте дозы инсулина.\n"
+             "- Не принимать препараты с йодом и L-тирозином (12171). Продолжать тиамазол.\n")
+    text, removed = clean_draft(draft, g)
+    assert "по 1 таблетке" not in text and removed == ["10292"]
+    assert "не меняйте дозы инсулина" in text and "Продолжать тиамазол" in text

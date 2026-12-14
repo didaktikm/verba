@@ -569,6 +569,8 @@ NO_DRAFT_NOTE = ("- Препарат с красным ферментирова�
 DRAFT_HEAD = re.compile(r"^#+\s*Черновик", re.M)
 # Пункт-предупреждение («не принимать…», «вам не рекомендуются…») оставляем целиком: прогон 14.12 показал, что
 # вместе с позицией вырезались «не меняйте дозы инсулина» и «продолжать тиамазол».
+# ...но не пункт со схемой приёма: «по 1 таблетке в день… не принимать со статинами» — это назначение.
+DOSING = re.compile(r"\d+\s*(?:таблет|капс|мл|стик|капел|кап\b|мг|мкг|ме\b|раз)|в день|в сутки|утром|вечером|перед сном|во время еды")
 WARNING = re.compile(r"не (?:принима|рекоменд|подход|назнача|начина|применя|сочета|покупа)|нельзя|избега|исключ|противопоказ")
 
 
@@ -612,7 +614,7 @@ def clean_draft(draft: str, guard: dict[str, tuple[str, ...]]) -> tuple[str, lis
                 continue  # продолжение убранного пункта (вложенный список)
             skip_indent = None
         hits = _line_hits(line, guard)
-        if hits and line.strip() and not DRAFT_HEAD.match(line) and not WARNING.search(norm(line)):
+        if hits and line.strip() and not DRAFT_HEAD.match(line) and not (WARNING.search(norm(line)) and not DOSING.search(norm(line))):
             if set(hits) & set(NO_DRAFT) and not set(removed) & set(NO_DRAFT):
                 out.append(re.match(r"^\s*(?:[-*]|\d+\.)?\s*", line).group(0) + NO_DRAFT_NOTE[2:])  # на место пункта
             removed += sorted(hits)
