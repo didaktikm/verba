@@ -262,7 +262,7 @@ def test_clean_answer_removes_red_rice_from_draft_only():
     assert "10292" in head  # таблица и «Кратко» не тронуты
     assert "10292" not in draft and "АрмоЛИПИД" not in draft and "Липид Баланс" not in draft
     assert "разделить пополам" not in draft
-    assert "1. **Омега-3 (06532)**" in draft and "оценки сердечно-сосудистого риска" in draft
+    assert "1. Препарат с красным ферментированным рисом" in draft and "2. **Омега-3 (06532)**" in draft
     assert removed == ["10292", "08730"]
 
 
@@ -273,3 +273,18 @@ def test_clean_answer_removes_excluded_for_patient():
     assert "32327793949" not in text and "1. Цинк (08316)" in text and removed == ["32327793949"]
     text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, ничего не принимает")]))
     assert removed == [] and text == ans
+
+
+def test_clean_answer_keeps_warning_items():
+    from app.context import clean_answer, draft_guard
+    ans = ("### Черновик рекомендаций для пациента\n"
+           "1. **Омега-3 (06532)** — 1 капсула.\n"
+           "2. **Важно:** препараты «для сахара» (ДиаФит-Формула 87111, хром 00234) вам не рекомендуются. "
+           "Не меняйте дозы инсулина и гликлазида самостоятельно.\n")
+    text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 63, СД 2, принимает инсулин гларгин и гликлазид")]))
+    assert text == ans and removed == []
+
+
+def test_amino_formula_excluded_with_ssri():
+    from app.context import exclusions_for
+    assert "16021" in {c.sku for c, _ in exclusions_for(IDX, [u("Женщина 51, принимает эсциталопрам 10 мг")])}

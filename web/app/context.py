@@ -567,6 +567,9 @@ NO_DRAFT = {"10292": ("армолипид", "armolipid"), "08730": ("липид 
 NO_DRAFT_NOTE = ("- Препарат с красным ферментированным рисом: обсудить с врачом после оценки сердечно-сосудистого риска "
                  "(SCORE2, липидограмма); самостоятельно не начинать.")
 DRAFT_HEAD = re.compile(r"^#+\s*Черновик", re.M)
+# Пункт-предупреждение («не принимать…», «вам не рекомендуются…») оставляем целиком: прогон 14.12 показал, что
+# вместе с позицией вырезались «не меняйте дозы инсулина» и «продолжать тиамазол».
+WARNING = re.compile(r"не (?:принима|рекоменд|подход|назнача|начина|применя|сочета|покупа)|нельзя|избега|исключ|противопоказ")
 
 
 def draft_guard(idx: "Index", messages: list[dict]) -> dict[str, tuple[str, ...]]:
@@ -609,7 +612,9 @@ def clean_draft(draft: str, guard: dict[str, tuple[str, ...]]) -> tuple[str, lis
                 continue  # продолжение убранного пункта (вложенный список)
             skip_indent = None
         hits = _line_hits(line, guard)
-        if hits and line.strip() and not DRAFT_HEAD.match(line):
+        if hits and line.strip() and not DRAFT_HEAD.match(line) and not WARNING.search(norm(line)):
+            if set(hits) & set(NO_DRAFT) and not set(removed) & set(NO_DRAFT):
+                out.append(re.match(r"^\s*(?:[-*]|\d+\.)?\s*", line).group(0) + NO_DRAFT_NOTE[2:])  # на место пункта
             removed += sorted(hits)
             skip_indent = indent
             continue
@@ -623,11 +628,6 @@ def clean_draft(draft: str, guard: dict[str, tuple[str, ...]]) -> tuple[str, lis
                 out[i] = f"{n}." + line[m.end(1) + 1:]
             elif line.strip() and not line.startswith((" ", "\t", "-", "*")) and n:
                 n = 0 if re.match(r"^#", line) else n
-    if set(removed) & set(NO_DRAFT):
-        # строка про красный рис — перед последней пустой строкой черновика
-        while out and not out[-1].strip():
-            out.pop()
-        out += [NO_DRAFT_NOTE, ""]
     return "\n".join(out), list(dict.fromkeys(removed))
 
 
