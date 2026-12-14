@@ -124,11 +124,11 @@
     const f = docFields();
     const who = [f.doctor_name, f.doctor_position, `Дата: ${date}`].filter(Boolean).join(" · ");
     area.innerHTML = `<header class="pr-head"><div class="pr-brand">VERBA</div></header>` +
-      `<h1 class="pr-title">Подбор БАД: ответ консультанта</h1><p class="pr-who">${esc(who)}</p>` +
+      `<h1 class="pr-title">Рекомендации к программе заезда</h1><p class="pr-who">${esc(who)}</p>` +
       `<div class="pr-body">${bodyEl.innerHTML}</div>` +
       `<footer class="pr-foot">Поддержка решения, а не назначение. Решение принимает врач. Внутренний сервис медицинского курорта VERBA.</footer>`;
     const prevTitle = document.title;
-    document.title = `Подбор БАД: ответ консультанта — ${date}`;
+    document.title = `Рекомендации к программе заезда — ${date}`;
     document.body.appendChild(area);
     const done = () => { area.remove(); document.title = prevTitle; window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
