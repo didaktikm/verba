@@ -26,6 +26,7 @@
                       Первое сообщение врача (описание пациента) уходит всегда.
   RAG_ENABLED         зарезервировано, должно быть 0: векторного поиска нет (решение: каталог мал, RAG не нужен)
 """
+import datetime
 import json
 import logging
 import re
@@ -40,13 +41,14 @@ from pathlib import Path
 
 import httpx
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .cache import AnswerCache
 from .context import (DRAFT_HEAD, INDEX_VERSION, clean_answer, clean_draft, draft_guard, base_prompt, build_index, full_base_prompt, build_prompt, load_rules, load_guides, merge_history, select,
                       trim_history)
+from .pdf_answer import answer_pdf
 from .prompt import PROMPT_VERSION, SAFETY_CHECK, directives_block, load_safety
 from .store import Store
 
@@ -451,6 +453,18 @@ async def chat(body: ChatIn, request: Request):
 
 
 # ---------- История диалогов ----------
+
+@app.post("/api/answer/pdf", dependencies=[Depends(require_api)])
+async def answer_pdf_endpoint(payload: dict):
+    """PDF ответа консультанта. Текст приходит из браузера; модель не вызывается."""
+    text = str(payload.get("text") or "")[:60000]
+    if not text.strip():
+        raise HTTPException(400, "Пустой ответ")
+    today = datetime.date.today()
+    pdf = answer_pdf(text, today)
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="verba-otvet-{today:%Y-%m-%d}.pdf"'})
+
 
 @app.get("/api/history", dependencies=[Depends(require_api)])
 def history_list(request: Request):

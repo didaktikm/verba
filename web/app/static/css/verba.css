@@ -540,22 +540,3 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 }
 .login-row .field { min-width: 0; width: 100%; }
 
-/* Печать ответа консультанта в PDF (кнопка «Скачать PDF») */
-#print-area { display: none; }
-@media print {
-  @page { size: A4; margin: 18mm 16mm 20mm; }
-  body > *:not(#print-area) { display: none !important; }
-  #print-area { display: block !important; color: var(--ink); font-size: 11pt; line-height: 1.5; }
-  .pr-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 8pt; margin-bottom: 16pt; }
-  .pr-brand { font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; font-size: 13pt; color: var(--navy); }
-  .pr-meta { color: var(--muted); font-size: 9pt; text-transform: uppercase; letter-spacing: 0.1em; }
-  .pr-body h1, .pr-body h2, .pr-body h3, .pr-body h4 { font-weight: 500; font-size: 12.5pt; margin: 14pt 0 6pt; letter-spacing: 0; color: var(--pine); page-break-after: avoid; }
-  .pr-body p, .pr-body li { margin: 4pt 0; }
-  .pr-body ul, .pr-body ol { padding-left: 18pt; }
-  .pr-body table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 8pt 0; }
-  .pr-body th, .pr-body td { border: 1px solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
-  .pr-body th { background: var(--sand); font-weight: 500; }
-  .pr-body tr { page-break-inside: avoid; }
-  .pr-body .tools, .pr-body .tag, .pr-body button { display: none !important; }
-  .pr-foot { margin-top: 18pt; border-top: 1px solid var(--line); padding-top: 6pt; font-size: 8.5pt; color: var(--muted); }
-}
