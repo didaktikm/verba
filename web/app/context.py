@@ -576,13 +576,19 @@ DOSING = re.compile(r"\bпо \d|\d+\s*(?:таблет|капс|стик|капе
 WARNING = re.compile(r"не (?:принима|рекоменд|подход|назнача|начина|применя|сочета|покупа)|нельзя|избега|исключ|противопоказ")
 
 
+# Основы-названия класса веществ: по ним в памятке не опознать позицию. Прогон PR 13 (w08): «Формула Аминокислоты»
+# исключена, и фильтр вырезал строку про разрешённый глицин со словами «другие успокаивающие аминокислоты».
+# Такая позиция убирается из памятки только по артикулу.
+DRAFT_CLASS_STEMS = {"аминокисло"}
+
+
 def draft_guard(idx: "Index", messages: list[dict]) -> dict[str, tuple[str, ...]]:
     """Артикул -> признаки строки черновика, которую надо убрать: красный рис всегда, исключённые позиции — по пациенту."""
     out = {sku: (sku,) + names for sku, names in NO_DRAFT.items()}
     stems = {c.sku: s for c, s in idx.names}
     for c, _ in exclusions_for(idx, messages):
         if c.sku and c.sku not in out:
-            st = tuple(s for s in stems.get(c.sku, []) if len(s) >= 4)
+            st = tuple(s for s in stems.get(c.sku, []) if len(s) >= 4 and s not in DRAFT_CLASS_STEMS)
             out[c.sku] = (c.sku,) + ((" ".join(st),) if st else ())
     return out
 

@@ -120,6 +120,10 @@ def main():
         for sec in ("Главное", "Варианты", "Перед назначением", "Памятка"):
             if not section(text, sec):
                 issues.append(f"нет раздела «{sec}»")
+        main = section(text, "Главное")
+        for lab in ("Задача", "Ограничения", "Подход"):
+            if main and not re.search(rf"^\W*{lab}\W*:", main, re.M):
+                issues.append(f"в «Главном» нет строки «{lab}:»")
         total["cases"] += 1
         total["issues"] += len(issues)
         summary.append((r["id"], len(issues)))

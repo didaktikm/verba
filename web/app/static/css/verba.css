@@ -453,7 +453,7 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 .chat-shell.nohist { grid-template-columns: minmax(0, 1fr); }
 .chat-shell.nohist .hist { display: none; }
 .chat, .hist { height: calc(100vh - 120px); top: 96px; }
-.chat-top { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.chat-top { display: flex; align-items: center; gap: 16px; padding: 14px 36px; border-bottom: 1px solid var(--line); }
 .chat-note { font-size: 13px; color: var(--muted); }
 .log { padding: 28px 36px; }
 .msg { max-width: 100%; }
@@ -562,7 +562,9 @@ dialog.sheet { border-radius: 24px; overflow: hidden; }
 }
 
 /* Поля врача над чатом: ФИО и должность попадают в шапку документа */
-.doc-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+/* Отступы по краям — как у ленты сообщений (.log), иначе подпись прижата к краю панели */
+.doc-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; padding: 12px 36px; border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) { .chat-top, .doc-meta { padding-left: 20px; padding-right: 20px; } }
 .doc-meta-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-right: 4px; }
 .doc-meta .field { flex: 1 1 200px; font-size: 14px; padding: 9px 12px; }
 .pr-title { font-weight: 500; font-size: 17pt; color: var(--navy); margin: 0 0 4pt; letter-spacing: 0; }

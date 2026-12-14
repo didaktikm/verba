@@ -314,3 +314,15 @@ def test_clean_answer_catches_old_draft_heading():
     ans = "### Черновик рекомендаций для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
     text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, принимает тадалафил")]))
     assert "32327793949" not in text and removed == ["32327793949"]
+
+
+def test_clean_answer_keeps_allowed_line_with_class_word():
+    # прогон PR 13, w08: «Формула Аминокислоты» исключена, но строка про глицин со словом «аминокислоты» остаётся
+    from app.context import clean_answer, draft_guard
+    ans = ("### Памятка для пациента\n"
+           "1. **NOW Глицин (02708)** — 1 капсула за 20 минут до сна; не добавлять другие успокаивающие аминокислоты.\n"
+           "2. Формула Аминокислоты (16021) — 2 капсулы.\n")
+    guard = draft_guard(IDX, [u("Женщина 50, эсциталопрам 10 мг")])
+    assert "16021" in guard
+    text, removed = clean_answer(ans, guard)
+    assert "02708" in text and "16021" not in text and removed == ["16021"]
