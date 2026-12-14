@@ -117,7 +117,7 @@ def main():
             issues.append(f"в ответ попала инструкция из промпта: «{m}»")
         if STOCK.search(text):
             issues.append("в ответе остатки на складе")
-        for sec in ("Кратко", "Варианты", "Что проверить", "Черновик"):
+        for sec in ("Главное", "Варианты", "Перед назначением", "Памятка"):
             if not section(text, sec):
                 issues.append(f"нет раздела «{sec}»")
         total["cases"] += 1

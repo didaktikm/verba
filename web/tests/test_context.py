@@ -238,12 +238,12 @@ def test_serenoa_excluded_with_finasteride():
     assert "05965" in {c.sku for c, _ in exclusions_for(IDX, [u("Мужчина 66, ДГПЖ, принимает финастерид 5 мг")])}
 
 
-DRAFT_ANSWER = """### Кратко
+DRAFT_ANSWER = """### Главное
 АрмоЛИПИД (10292) — после оценки риска врачом.
 ### Варианты из каталога
 | АрмоЛИПИД (10292) | ЛПНП | 1 таблетка | — | после оценки риска врачом |
-### Черновик рекомендаций для пациента
-Черновик — требует проверки и подписи врача.
+### Памятка для пациента
+Требует проверки и подписи врача.
 
 1. **АрмоЛИПИД (10292)** — 1 таблетка в день, запивать водой.
    - при затруднённом глотании можно разделить пополам
@@ -258,8 +258,8 @@ def test_clean_answer_removes_red_rice_from_draft_only():
     from app.context import clean_answer, draft_guard
     msgs = [u("Женщина 58, отказывается от статинов, ЛПНП 4,8")]
     text, removed = clean_answer(DRAFT_ANSWER, draft_guard(IDX, msgs))
-    head, draft = text.split("### Черновик")
-    assert "10292" in head  # таблица и «Кратко» не тронуты
+    head, draft = text.split("### Памятка")
+    assert "10292" in head  # таблица и «Главное» не тронуты
     assert "10292" not in draft and "АрмоЛИПИД" not in draft and "Липид Баланс" not in draft
     assert "разделить пополам" not in draft
     assert "1. Препарат с красным ферментированным рисом" in draft and "2. **Омега-3 (06532)**" in draft
@@ -268,7 +268,7 @@ def test_clean_answer_removes_red_rice_from_draft_only():
 
 def test_clean_answer_removes_excluded_for_patient():
     from app.context import clean_answer, draft_guard
-    ans = "### Черновик рекомендаций для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
+    ans = "### Памятка для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
     text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, принимает тадалафил")]))
     assert "32327793949" not in text and "1. Цинк (08316)" in text and removed == ["32327793949"]
     text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, ничего не принимает")]))
@@ -277,7 +277,7 @@ def test_clean_answer_removes_excluded_for_patient():
 
 def test_clean_answer_keeps_warning_items():
     from app.context import clean_answer, draft_guard
-    ans = ("### Черновик рекомендаций для пациента\n"
+    ans = ("### Памятка для пациента\n"
            "1. **Омега-3 (06532)** — 1 капсула.\n"
            "2. **Важно:** препараты «для сахара» (ДиаФит-Формула 87111, хром 00234) вам не рекомендуются. "
            "Не меняйте дозы инсулина и гликлазида самостоятельно.\n")
@@ -306,3 +306,11 @@ def test_warning_with_drug_dose_stays():
     g = draft_guard(IDX, [u("Мужчина 63, принимает инсулин гларгин, гликлазид 60 мг")])
     line = "- ДиаФит (87111) не принимать: на гликлазиде 60 мг и инсулине 24 ЕД риск гипогликемии.\n"
     assert clean_draft(line, g) == (line, [])
+
+
+def test_clean_answer_catches_old_draft_heading():
+    # модель может написать прежний заголовок «Черновик…»: фильтр не должен его пропустить
+    from app.context import clean_answer, draft_guard
+    ans = "### Черновик рекомендаций для пациента\n1. NOW L-аргинин (32327793949) — 2 таблетки.\n2. Цинк (08316) — 1 капсула.\n"
+    text, removed = clean_answer(ans, draft_guard(IDX, [u("Мужчина 62, принимает тадалафил")]))
+    assert "32327793949" not in text and removed == ["32327793949"]
