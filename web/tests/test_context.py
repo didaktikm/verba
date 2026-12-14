@@ -231,3 +231,8 @@ def test_calcium_excluded_with_thiazide():
     from app.context import exclusions_for
     ex = {c.sku for c, _ in exclusions_for(IDX, [u("Женщина 64, остеопения, принимает гидрохлоротиазид 12,5 мг")])}
     assert {"08780", "14631"} <= ex
+
+
+def test_serenoa_excluded_with_finasteride():
+    from app.context import exclusions_for
+    assert "05965" in {c.sku for c, _ in exclusions_for(IDX, [u("Мужчина 66, ДГПЖ, принимает финастерид 5 мг")])}
