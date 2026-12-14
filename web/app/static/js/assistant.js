@@ -4,8 +4,13 @@
   // ФИО и должность врача для шапки документа; хранятся только в этом браузере.
   const DOC_KEY = "verba.doc";
   const docName = $("#doc-name"), docPos = $("#doc-pos");
-  const DEFAULT_POSITION = "Врач-терапевт, майер-терапевт";
-  try { const d = JSON.parse(localStorage.getItem(DOC_KEY) || "{}"); docName.value = d.name || ""; docPos.value = d.position || DEFAULT_POSITION; } catch (e) { docPos.value = DEFAULT_POSITION; }
+  // До первого сохранения поля заполнены по умолчанию; потом показывается то, что врач ввёл сам.
+  const DEFAULT_NAME = "Богдан Елена Евгеньевна", DEFAULT_POSITION = "Врач-терапевт, майер-терапевт";
+  try {
+    const raw = localStorage.getItem(DOC_KEY);
+    const d = raw ? JSON.parse(raw) : { name: DEFAULT_NAME, position: DEFAULT_POSITION };
+    docName.value = d.name || ""; docPos.value = d.position || "";
+  } catch (e) { docName.value = DEFAULT_NAME; docPos.value = DEFAULT_POSITION; }
   const saveDoc = () => { try { localStorage.setItem(DOC_KEY, JSON.stringify({ name: docName.value, position: docPos.value })); } catch (e) {} };
   docName.addEventListener("input", saveDoc); docPos.addEventListener("input", saveDoc);
   const docFields = () => ({ doctor_name: docName.value.trim(), doctor_position: docPos.value.trim() });
