@@ -56,7 +56,7 @@
         <span class="ind">${esc(ind || "Показания не указаны в источниках")}</span>
         <span class="row"><span>${esc(p.form)}</span><span class="price">${esc(p.price)}</span></span>
       </span>
-    </button><a class="card-ask" href="${ask}"><span aria-hidden="true">✦</span> Спросить AI-ассистента</a></div>`;
+    </button><a class="card-ask" href="${ask}"><span aria-hidden="true">✦</span> Спросить ИИ-консультанта</a></div>`;
   }
 
   function render() {
@@ -102,7 +102,7 @@
         <div>
           <p class="eyebrow">${esc(p.brand)}${p.not_bad ? " · не является БАД" : ""}</p>
           <h2>${esc(p.title || p.name)}</h2>
-          <p class="ask-top"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}"><span aria-hidden="true">✦</span> Спросить AI-ассистента об этом БАД</a><span>Ассистент сразу подготовит подробное описание</span></p>
+          <p class="ask-top"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}"><span aria-hidden="true">✦</span> Спросить ИИ-консультанта об этом БАД</a><span>Консультант сразу подготовит подробное описание</span></p>
           ${brandInfo}
           ${p.verified ? "" : '<div class="notice">Не подтверждено на официальном сайте производителя: сведения из внутренних материалов VERBA, сверить с упаковкой.</div>'}
           ${block(p.verified ? "Кому подходит (по материалам VERBA)" : "Кому подходит", p.indications)}
@@ -116,7 +116,7 @@
       <h3 style="margin:28px 0 10px">Источник</h3>
       ${src}
       <p class="src">Наименование в учётной системе: ${esc(p.name)}</p>
-      <p style="margin-top:24px"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить AI-ассистента об этом БАД</a></p>`;
+      <p style="margin-top:24px"><a class="btn" href="/assistant?about=${encodeURIComponent(p.sku || p.id)}">Спросить ИИ-консультанта об этом БАД</a></p>`;
     $("#sheet").showModal();
     history.replaceState(null, "", "#" + p.id);
   }

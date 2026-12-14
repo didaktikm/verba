@@ -17,7 +17,7 @@
         <p class="dir-text">${esc(x.text)}</p>
         ${x.conflict ? `<div class="notice">Применена несмотря на предупреждение: ${esc(x.conflict)}</div>` : ""}
         ${x.context ? `<details><summary class="src">К какому запросу</summary><pre>${esc(x.context)}</pre></details>` : ""}
-      </div>`).join("") : '<p class="hist-empty">Корректировок пока нет. Их можно добавлять здесь или кнопкой «Поправить ассистента» под ответом в чате.</p>';
+      </div>`).join("") : '<p class="hist-empty">Корректировок пока нет. Их можно добавлять здесь или кнопкой «Поправить консультанта» под ответом в чате.</p>';
     $("#log").innerHTML = d.log.length ? `<ul class="alog">${d.log.map((l) => `
       <li><span class="src">${dt(l.at)}</span> <b>${esc(l.actor)}</b> ${ACT[l.action] || esc(l.action)} №${l.directive_id}
         <span class="alog-t">${esc(l.text.slice(0, 90))}${l.text.length > 90 ? "…" : ""}</span>
