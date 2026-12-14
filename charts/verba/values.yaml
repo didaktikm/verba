@@ -9,12 +9,16 @@ imagePullSecrets: []
 # OPENAI_API_KEY, ACCESS_USERS, SESSION_SECRET. Чарт секреты НЕ создаёт.
 existingSecret: verba-web
 
+# Модель (решение Алды 14.12): DeepSeek, на нём прогнаны 30 случаев; прежняя jun/ext/gpt-6.2-sol больше недоступна.
+# Ключ DeepSeek — в Secret verba-web (OPENAI_API_KEY).
 llm:
-  baseUrl: https://agents.ai.atechlab.ru/v1
-  model: jun/ext/gpt-6.2-sol
+  baseUrl: https://api.deepseek.com
+  model: deepseek-flash
   systemRole: system      # developer — для моделей OpenAI
   reasoningEffort: ""     # low|medium|high, если модель поддерживает
   maxTokens: 6000
+  # thinking выключен (ответ быстрее), temperature 0.3 (при 1.0 были иероглифы и опечатки)
+  extraBody: '{"thinking": {"type": "disabled"}, "temperature": 0.3}'
 
 # Логины администраторов (пароли — в Secret, ключ ACCESS_USERS). Могут править корректировки ассистента.
 admins:
