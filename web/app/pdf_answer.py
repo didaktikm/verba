@@ -200,7 +200,7 @@ def answer_pdf(markdown: str, today: datetime.date, doc_title: str = DOC_TITLE,
         Paragraph(_inline(title), TITLE),
     ]
     if doctor:
-        story.append(Paragraph(_inline(f"Врач: {doctor}"), META))
+        story.append(Paragraph(_inline(doctor), META))
     story.append(Spacer(1, 14 * mm))
     story += _blocks(markdown, A4[0] - 2 * margin)
     first = lambda c, d: _first_page(c, d, date_text, title)  # noqa: E731
