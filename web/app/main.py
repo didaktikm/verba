@@ -378,7 +378,7 @@ async def chat(body: ChatIn, request: Request):
     guard = draft_guard(INDEX, msgs)
 
     async def gen():
-        # Раздел «Черновик для пациента» не отдаётся сразу: он копится до конца ответа и чистится кодом
+        # Раздел «Памятка для пациента» не отдаётся сразу: он копится до конца ответа и чистится кодом
         # (clean_draft: красный рис и исключённые этому пациенту позиции). Остальное идёт потоком построчно.
         usage, parts, finished = None, [], False
         pending, draft, in_draft = "", [], False
