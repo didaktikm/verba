@@ -70,7 +70,10 @@ if not isinstance(EXTRA_BODY, dict):
     raise SystemExit("OPENAI_EXTRA_BODY должен быть JSON-объектом")
 STREAM_USAGE = os.getenv("OPENAI_STREAM_USAGE", "0") == "1"
 USERS = dict((u.split(":", 1)[0].strip().lower(), u.split(":", 1)[1]) for u in os.getenv("ACCESS_USERS", "").split(",") if ":" in u)
-SESSION_SECRET = (os.getenv("SESSION_SECRET") or secrets.token_hex(32)).encode()
+_session_secret = os.getenv("SESSION_SECRET", "").strip()
+if USERS and not _session_secret:
+    raise SystemExit("SESSION_SECRET обязателен, если задан ACCESS_USERS")
+SESSION_SECRET = (_session_secret or secrets.token_hex(32)).encode()
 SESSION_HOURS = float(os.getenv("SESSION_HOURS", "12"))
 COOKIE = "verba_session"
 ADMINS = {a.strip().lower() for a in os.getenv("ACCESS_ADMINS", "verbaadmin").split(",") if a.strip()}
@@ -94,14 +97,6 @@ CACHE_SCOPE = (f"{OPENAI_MODEL}|{KB.get('generated_at')}|{PROMPT_VERSION}|{CONTE
 if EXTRA_BODY or OPENAI_REASONING:  # режим модели (например, thinking у DeepSeek) — отдельный кэш
     CACHE_SCOPE += f"|{OPENAI_REASONING}|{json.dumps(EXTRA_BODY, sort_keys=True)}"
 STORE = Store(os.getenv("DB_PATH", "/data/verba.sqlite"))
-# Модуль «Продажи БАД» удалён: его таблицы убираем из базы (однократно, IF EXISTS).
-STORE.db.executescript("""
-DROP TABLE IF EXISTS bad_sales;
-DROP TABLE IF EXISTS clients;
-DROP TABLE IF EXISTS activity;
-DROP TABLE IF EXISTS settings;
-DROP TABLE IF EXISTS therapists;
-""")
 
 
 def current_prompt(msgs: list[dict]) -> tuple[str, str, object]:
@@ -199,7 +194,7 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
         return RedirectResponse(f"/login?error=1&next={_safe_next(next)}", status_code=303)
     resp = RedirectResponse(_safe_next(next), status_code=303)
     resp.set_cookie(COOKIE, make_session(username.strip().lower()), max_age=int(SESSION_HOURS * 3600), httponly=True,
-                    samesite="lax", secure=request.headers.get("x-forwarded-proto", request.url.scheme) == "https")
+                    samesite="lax", secure=request.url.scheme == "https")
     return resp
 
 
@@ -228,7 +223,9 @@ def require_admin(request: Request):
 
 
 def client_ip(request: Request) -> str:
-    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+    # X-Forwarded-For разбирает uvicorn и доверяет ему только от FORWARDED_ALLOW_IPS
+    # (см. charts/verba/templates/deployment.yaml). Вручную заголовок не читаем.
+    return request.client.host if request.client else "?"
 
 
 @app.middleware("http")

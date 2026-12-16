@@ -3,7 +3,7 @@ name: Web CI
 on:
   pull_request:
   push:
-    branches: [main, dev, Dev]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ defaults:
 
 jobs:
   test:
-    name: Build kb, check chart, build and smoke-test image
+    name: Test, build kb and chart, build and smoke-test image
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -39,7 +39,7 @@ jobs:
           stage=preview
           case "$GITHUB_EVENT_NAME:$GITHUB_REPOSITORY:$GITHUB_REF" in
             push:didaktikm/verba:refs/heads/main) stage=prod ;;
-            push:didaktikm/verba:refs/heads/dev|push:didaktikm/verba:refs/heads/Dev) stage=dev ;;
+            push:didaktikm/verba:refs/heads/dev) stage=dev ;;
           esac
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - name: Rebuild formulary data from tools/products.py and check chart
@@ -47,6 +47,11 @@ jobs:
           python3 web/tools/export_kb.py tools/products.py web/data/kb.json data/bad/images.json knowledge-base/bad/guides
           python3 web/tools/build_index.py
           bash scripts/check-chart.sh
+      - name: Run unit tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/verba-test-venv"
+          "$RUNNER_TEMP/verba-test-venv/bin/pip" install --quiet -r web/requirements-dev.txt
+          (cd web && "$RUNNER_TEMP/verba-test-venv/bin/python" -m pytest -q tests)
       - name: Build local image and smoke-test it
         env:
           STAGE: ${{ steps.mode.outputs.stage }}
@@ -77,7 +82,7 @@ jobs:
     if: >-
       github.event_name == 'push' && !github.event.deleted &&
       github.repository == 'didaktikm/verba' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/Dev') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
       needs.test.outputs.artifact-id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -99,7 +104,7 @@ jobs:
           set -euo pipefail
           case "$GITHUB_REF:$STAGE" in
             refs/heads/main:prod) alias=latest ;;
-            refs/heads/dev:dev|refs/heads/Dev:dev) alias=dev ;;
+            refs/heads/dev:dev) alias=dev ;;
             *) exit 1 ;;
           esac
           docker load -i "$RUNNER_TEMP/tested/web.tar"

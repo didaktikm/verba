@@ -10,7 +10,19 @@ kb:            ## пересобрать data/kb.json из базы знаний
 
 run:           ## локальный запуск (ассистент без ключа выключен); переменные берутся из .env, если он есть
 	@if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
-	ACCESS_USERS="$${ACCESS_USERS:-verba:verba}" uvicorn app.main:app --reload --port 8080
+	if [ -z "$${ACCESS_USERS:-}" ]; then \
+	  pass="$$(python3 -c 'import secrets; print(secrets.token_hex(8))')"; \
+	  ACCESS_USERS="verba:$$pass,verbaadmin:$$pass"; \
+	  printf 'Локальный вход: verba или verbaadmin, пароль: %s\n' "$$pass"; \
+	fi; \
+	if [ -z "$${SESSION_SECRET:-}" ]; then \
+	  SESSION_SECRET="$$(python3 -c 'import secrets; print(secrets.token_hex(32))')"; \
+	fi; \
+	export ACCESS_USERS SESSION_SECRET; \
+	uvicorn app.main:app --reload --port 8080
+
+test:          ## юнит-тесты (нужен pytest: pip install -r requirements-dev.txt)
+	python3 -m pytest -q tests
 
 bench:         ## замер скорости и автопроверка ответов модели напрямую: make bench LABEL=deepseek-flash [ENV=.env.gigachat]
 	@if [ -f $(or $(ENV),.env) ]; then set -a; . ./$(or $(ENV),.env); set +a; fi; \
@@ -32,4 +44,4 @@ models:        ## список моделей по ключу: make models ENV=.
 	@if [ -f $(or $(ENV),.env) ]; then set -a; . ./$(or $(ENV),.env); set +a; fi; \
 	python3 eval/bench_llm.py --label _ --list-models
 
-.PHONY: compare models kb run bench image push check-chart
+.PHONY: compare models kb run test bench image push check-chart

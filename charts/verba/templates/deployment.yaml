@@ -71,6 +71,10 @@ spec:
               value: {{ join "," .Values.admins | quote }}
             - name: CACHE_TTL_DAYS
               value: {{ .Values.cache.ttlDays | quote }}
+            # X-Forwarded-* принимаем только от внутренних сетей кластера (поды Traefik).
+            # Не "*": иначе клиент подставит X-Forwarded-For и обойдёт лимит запросов.
+            - name: FORWARDED_ALLOW_IPS
+              value: "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
           envFrom:
             - secretRef:
                 name: {{ .Values.existingSecret | quote }}

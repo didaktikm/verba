@@ -27,6 +27,8 @@ contains 'kind: PersistentVolumeClaim'
 contains 'mountPath: /data'
 contains 'value: "/data/verba.sqlite"'
 contains 'value: "verbaadmin"'
+contains 'name: FORWARDED_ALLOW_IPS'
+contains 'value: "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"'
 contains 'name: "verba-web"'
 [[ $(grep -c 'path: /healthz$' "$manifest") == 3 ]] || { printf 'Expected three health probes\n' >&2; exit 1; }
 absent 'kind: Ingress'
