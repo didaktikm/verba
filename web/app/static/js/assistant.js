@@ -1,21 +1,21 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const log = $("#log"), input = $("#input"), send = $("#send");
-  // ФИО и должность врача для шапки документа; хранятся только в этом браузере.
-  const DOC_KEY = "verba.doc";
+  // ФИО и должность врач вводит сам; они хранятся только в этом браузере.
+  const DOC_KEY = "verba.doc.v2";
   const docName = $("#doc-name"), docPos = $("#doc-pos");
-  // До первого сохранения поля заполнены по умолчанию; потом показывается то, что врач ввёл сам.
-  const DEFAULT_NAME = "Богдан Елена Евгеньевна", DEFAULT_POSITION = "Врач-терапевт, майер-терапевт";
   try {
     const raw = localStorage.getItem(DOC_KEY);
-    const d = raw ? JSON.parse(raw) : { name: DEFAULT_NAME, position: DEFAULT_POSITION };
+    const d = raw ? JSON.parse(raw) : {};
     docName.value = d.name || ""; docPos.value = d.position || "";
-  } catch (e) { docName.value = DEFAULT_NAME; docPos.value = DEFAULT_POSITION; }
+  } catch (e) { docName.value = ""; docPos.value = ""; }
+  // В старом ключе могло сохраниться подставленное ФИО — не переносим его.
+  try { localStorage.removeItem("verba.doc"); } catch (e) {}
   const saveDoc = () => { try { localStorage.setItem(DOC_KEY, JSON.stringify({ name: docName.value, position: docPos.value })); } catch (e) {} };
   docName.addEventListener("input", saveDoc); docPos.addEventListener("input", saveDoc);
   const docFields = () => ({ doctor_name: docName.value.trim(), doctor_position: docPos.value.trim() });
   const history = []; // текущий диалог; на сервере он сохраняется в историю
-  let busy = false, enabled = false;
+  let busy = false, enabled = false, activeAbort = null;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -155,7 +155,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       b.textContent = label;
     } catch (e) {
-      b.textContent = e.message || "Ошибка";
+      b.textContent = window.verbaErrorText(e, "Не удалось подготовить PDF");
       setTimeout(() => { b.textContent = label; }, 3000);
     } finally {
       b.disabled = false;
@@ -203,17 +203,21 @@
     const context = `Запрос: ${question.slice(0, 1500)}\n\nОтвет консультанта (начало): ${answer.slice(0, 1500)}`;
     const send = async (force) => {
       msg.innerHTML = '<span class="typing">Проверяю на соответствие правилам безопасности…</span>';
-      const r = await fetch("/api/admin/directives", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: ta.value.trim(), context, force }) });
-      const d = await r.json().catch(() => ({}));
-      if (r.status === 409) {
-        msg.innerHTML = `<div class="notice">Похоже, корректировка противоречит правилам безопасности: ${esc(d.conflict)}.<br>Если вы уверены, примените её осознанно — это будет отмечено в журнале.</div>
-          <button class="btn ghost small" type="button" data-f style="margin-top:8px">Всё равно применить</button>`;
-        msg.querySelector("[data-f]").onclick = () => send(true);
-        return;
+      try {
+        const r = await fetch("/api/admin/directives", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: ta.value.trim(), context, force }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 409) {
+          msg.innerHTML = `<div class="notice">Похоже, корректировка противоречит правилам безопасности: ${esc(d.conflict)}.<br>Если вы уверены, примените её осознанно — это будет отмечено в журнале.</div>
+            <button class="btn ghost small" type="button" data-f style="margin-top:8px">Всё равно применить</button>`;
+          msg.querySelector("[data-f]").onclick = () => send(true);
+          return;
+        }
+        if (!r.ok) { msg.innerHTML = `<div class="notice">${esc(d.detail || "Не удалось сохранить")}</div>`; return; }
+        f.innerHTML = `<p class="saved">Корректировка №${d.id} сохранена и уже действует для следующих запросов. Управление — в разделе <a href="/admin">«Обучение консультанта»</a>.</p>`;
+      } catch (e) {
+        msg.innerHTML = `<div class="notice">${esc(window.verbaErrorText(e, "Не удалось сохранить корректировку. Попробуйте ещё раз."))}</div>`;
       }
-      if (!r.ok) { msg.innerHTML = `<div class="notice">${esc(d.detail || "Не удалось сохранить")}</div>`; return; }
-      f.innerHTML = `<p class="saved">Корректировка №${d.id} сохранена и уже действует для следующих запросов. Управление — в разделе <a href="/admin">«Обучение консультанта»</a>.</p>`;
     };
     f.addEventListener("submit", (e) => { e.preventDefault(); if (ta.value.trim()) send(false); });
   }
@@ -228,20 +232,28 @@
   }
 
   // ---------- запрос ----------
-  async function ask(text, refresh = false) {
+  async function ask(text, refresh = false, retry = false) {
     if (busy || (!refresh && !text.trim())) return;
-    busy = true; send.disabled = true;
-    if (!refresh) { add("user", text); history.push({ role: "user", content: text }); }
+    busy = true;
+    send.textContent = "Остановить";
+    const ctrl = new AbortController();
+    activeAbort = ctrl;
+    if (!refresh) {
+      if (!retry) add("user", text);
+      history.push({ role: "user", content: text });
+    }
     const body = add("bot", "");
     body.innerHTML = '<span class="typing">Анализирую каталог…</span>';
     let acc = "";
     try {
       const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.slice(-12), refresh, conversation_id: convId }) });
+        body: JSON.stringify({ messages: history.slice(-12), refresh, conversation_id: convId }),
+        signal: ctrl.signal });
       if (r.status === 401) { location.href = "/login?next=/assistant"; return; }
       if (!r.ok || !r.body) {
         const err = await r.json().catch(() => ({}));
-        throw new Error(err.detail || `Ошибка ${r.status}`);
+        const detail = typeof err.detail === "string" ? err.detail : "";
+        throw new Error(detail || `Не удалось получить ответ (ошибка ${r.status}). Попробуйте ещё раз.`);
       }
       const isNew = !convId;
       convId = r.headers.get("X-Conversation-Id") || convId;
@@ -261,9 +273,29 @@
       markActive();
     } catch (e) {
       if (!refresh) history.pop();
-      body.innerHTML = `<div class="notice">${esc(e.message || "Ошибка запроса")}</div>`;
+      const aborted = e && e.name === "AbortError";
+      if (acc.trim()) body.innerHTML = md(acc);
+      const notice = document.createElement("div");
+      notice.className = "notice";
+      notice.textContent = aborted ? "Ответ остановлен." : window.verbaErrorText(e, "Не удалось получить ответ. Попробуйте ещё раз.");
+      notice.append(document.createTextNode(" "));
+      const again = document.createElement("button");
+      again.type = "button";
+      again.className = "linkbtn";
+      again.textContent = "Повторить запрос";
+      again.addEventListener("click", () => {
+        if (busy) return;
+        const msg = body.closest(".msg");
+        if (msg) msg.remove();
+        ask(refresh ? null : text, refresh, true);
+      });
+      notice.append(again);
+      body.append(notice);
     } finally {
-      busy = false; send.disabled = !enabled;
+      if (activeAbort === ctrl) activeAbort = null;
+      busy = false;
+      send.disabled = !enabled;
+      send.textContent = "Отправить";
     }
   }
 
@@ -295,21 +327,46 @@
     $("#hlist").innerHTML = html;
   }
   function markActive() { document.querySelectorAll(".hist-item").forEach((x) => x.classList.toggle("on", x.dataset.id === convId)); }
+  function histError(message, retry) {
+    document.querySelectorAll("#hlist .hist-error").forEach((x) => x.remove());
+    const p = document.createElement("p");
+    p.className = "hist-empty hist-error";
+    p.append(document.createTextNode(message + " "));
+    if (retry) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "linkbtn"; b.textContent = "Повторить";
+      b.addEventListener("click", () => { p.remove(); retry(); });
+      p.append(b);
+    }
+    $("#hlist").prepend(p);
+  }
   async function loadHistory() {
-    const r = await fetch("/api/history"); if (!r.ok) return;
-    items = (await r.json()).items; renderHistory();
+    try {
+      const r = await fetch("/api/history");
+      if (r.status === 401) { location.href = "/login?next=/assistant"; return; }
+      if (!r.ok) throw new Error("Не удалось загрузить историю.");
+      items = (await r.json()).items; renderHistory();
+    } catch (e) {
+      if (!$("#hlist .hist-item")) $("#hlist").innerHTML = "";
+      histError(window.verbaErrorText(e, "Не удалось загрузить историю."), loadHistory);
+    }
   }
   async function openConv(id) {
     if (busy) return;
-    const r = await fetch(`/api/history/${encodeURIComponent(id)}`); if (!r.ok) return;
-    const c = await r.json();
-    convId = c.id; history.length = 0; log.innerHTML = "";
-    c.messages.forEach((m) => {
-      history.push(m);
-      const b = add(m.role, m.content);
-      if (m.role === "assistant") addTools(b, () => m.content, false);
-    });
-    markActive(); input.focus();
+    try {
+      const r = await fetch(`/api/history/${encodeURIComponent(id)}`);
+      if (!r.ok) throw new Error(r.status === 404 ? "Запрос не найден." : "Не удалось открыть запрос. Попробуйте ещё раз.");
+      const c = await r.json();
+      convId = c.id; history.length = 0; log.innerHTML = "";
+      c.messages.forEach((m) => {
+        history.push(m);
+        const b = add(m.role, m.content);
+        if (m.role === "assistant") addTools(b, () => m.content, false);
+      });
+      markActive(); input.focus();
+    } catch (e) {
+      histError(window.verbaErrorText(e, "Не удалось открыть запрос. Попробуйте ещё раз."), () => openConv(id));
+    }
   }
   function newConv() { if (busy) return; convId = null; history.length = 0; log.innerHTML = EMPTY; markActive(); input.focus(); }
 
@@ -318,9 +375,15 @@
     if (e.target.closest(".hdel")) {
       e.stopPropagation();
       if (!confirm("Удалить этот запрос из истории?")) return;
-      await fetch(`/api/history/${encodeURIComponent(it.dataset.id)}`, { method: "DELETE" });
-      if (it.dataset.id === convId) newConv();
-      loadHistory(); return;
+      try {
+        const r = await fetch(`/api/history/${encodeURIComponent(it.dataset.id)}`, { method: "DELETE" });
+        if (!r.ok) throw new Error("Не удалось удалить запрос. Попробуйте ещё раз.");
+        if (it.dataset.id === convId) newConv();
+        await loadHistory();
+      } catch (err) {
+        histError(window.verbaErrorText(err, "Не удалось удалить запрос. Попробуйте ещё раз."));
+      }
+      return;
     }
     openConv(it.dataset.id);
   });
@@ -328,7 +391,15 @@
   $("#hq").addEventListener("input", renderHistory);
   $("#new").addEventListener("click", newConv);
 
-  $("#form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; ask(t); });
+  $("#form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (busy) { if (activeAbort) activeAbort.abort(); return; }
+    if (!enabled) return;
+    const t = input.value;
+    if (!t.trim()) return;
+    input.value = "";
+    ask(t);
+  });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("#form").requestSubmit(); } });
   log.addEventListener("click", (e) => {
     const b = e.target.closest(".ex"); if (!b) return;
