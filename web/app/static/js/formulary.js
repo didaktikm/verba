@@ -4,6 +4,7 @@
   const norm = (s) => String(s ?? "").toLowerCase().replace(/ё/g, "е");
 
   const NO_DATA = "нет данных у производителя";
+  const brandHome = $("#brand").innerHTML, goalHome = $("#goal").innerHTML;
 
   // Программы заезда приходят строкой вида "Снижение веса (стандарт); Косметология".
   const goalsOf = (p) => {
@@ -123,23 +124,35 @@
 
 
   async function init() {
-    const r = await fetch("/api/products");
-    if (r.status === 401) { location.href = "/login?next=/formulary"; return; }
-    if (!r.ok) { $("#meta").textContent = "Не удалось загрузить каталог"; return; }
-    const d = await r.json();
-    products = d.products; brands = d.brands || {};
-    products.forEach((p) => { p._hay = norm([p.name, p.title, p.brand, p.composition, p.indications, p.official_name].join(" ")); });
-    products.sort((a, b) => (a.brand + a.title).localeCompare(b.brand + b.title, "ru"));
-    const bs = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b, "ru"));
-    $("#brand").innerHTML += bs.map((b) => `<option>${esc(b)}</option>`).join("");
-    const counts = {};
-    products.forEach((p) => goalsOf(p).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
-    $("#goal").innerHTML += Object.keys(counts).sort((a, b) => a.localeCompare(b, "ru"))
-      .map((g) => `<option value="${esc(g)}">${esc(g)} (${counts[g]})</option>`).join("");
-    if (d.generated_at) $("#gen").textContent = "Версия данных: " + new Date(d.generated_at).toLocaleDateString("ru-RU");
-    render();
-    const hash = location.hash.slice(1);
-    if (hash) { const p = products.find((x) => x.id === hash); if (p) detail(p); }
+    try {
+      const r = await fetch("/api/products");
+      if (r.status === 401) { location.href = "/login?next=/formulary"; return; }
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        const detail = typeof err.detail === "string" ? err.detail : "";
+        throw new Error(detail || `Не удалось загрузить каталог (ошибка ${r.status}). Попробуйте ещё раз.`);
+      }
+      const d = await r.json();
+      products = d.products; brands = d.brands || {};
+      products.forEach((p) => { p._hay = norm([p.name, p.title, p.brand, p.composition, p.indications, p.official_name].join(" ")); });
+      products.sort((a, b) => (a.brand + a.title).localeCompare(b.brand + b.title, "ru"));
+      const bs = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b, "ru"));
+      $("#brand").innerHTML = brandHome + bs.map((b) => `<option>${esc(b)}</option>`).join("");
+      const counts = {};
+      products.forEach((p) => goalsOf(p).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
+      $("#goal").innerHTML = goalHome + Object.keys(counts).sort((a, b) => a.localeCompare(b, "ru"))
+        .map((g) => `<option value="${esc(g)}">${esc(g)} (${counts[g]})</option>`).join("");
+      if (d.generated_at) $("#gen").textContent = "Версия данных: " + new Date(d.generated_at).toLocaleDateString("ru-RU");
+      render();
+      const hash = location.hash.slice(1);
+      if (hash) { const p = products.find((x) => x.id === hash); if (p) detail(p); }
+    } catch (e) {
+      $("#meta").textContent = "";
+      $("#grid").innerHTML = `<div class="notice">${esc(window.verbaErrorText(e, "Не удалось загрузить каталог. Попробуйте ещё раз."))} <button class="linkbtn" type="button" id="retry-load">Повторить</button></div>`;
+      $("#retry-load").addEventListener("click", () => {
+        $("#grid").innerHTML = ""; $("#meta").textContent = "Загрузка…"; init();
+      });
+    }
   }
 
   $("#q").addEventListener("input", render);
