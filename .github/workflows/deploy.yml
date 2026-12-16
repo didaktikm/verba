@@ -34,8 +34,8 @@ jobs:
           [[ "$GITHUB_REPOSITORY" == didaktikm/verba ]] || { printf 'Unexpected repository\n' >&2; exit 1; }
           case "$GITHUB_REF" in
             refs/heads/main) environment=production; stage=prod; namespace=verba ;;
-            refs/heads/dev|refs/heads/Dev) environment=development; stage=dev; namespace=dev-verba ;;
-            *) printf 'Select main, dev or Dev (not a tag).\n' >&2; exit 1 ;;
+            refs/heads/dev) environment=development; stage=dev; namespace=dev-verba ;;
+            *) printf 'Select main or dev (not a tag).\n' >&2; exit 1 ;;
           esac
           printf 'environment=%s\nstage=%s\nnamespace=%s\n' "$environment" "$stage" "$namespace" >> "$GITHUB_OUTPUT"
       - name: Resolve SHA tag once and verify labels on the digest

@@ -4,3 +4,9 @@ data/images/
 .env.*
 !.env.*.example
 !.env.example
+
+# Локальные прогоны моделей (не коммитим)
+/eval/results/compare-20261212-*/
+/eval/results/deepseek-*/
+/eval/results/gigachat-*/
+/eval/results/gpt-v5/
